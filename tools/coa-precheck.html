@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COA pre-check — can this certificate support a release decision?</title>
+<meta name="description" content="Paste a certificate of analysis and see the six items a receiving site needs before it can judge a lot: lot identity, specification version, method, limit, numeric result, signature. Runs in your browser.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/tools/coa-precheck.html">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/tools/coa-precheck.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+  .checkout { display: grid; gap: 10px; }
+  .check { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .check.ok { border-left: 3px solid var(--pass); }
+  .check.miss { border-left: 3px solid var(--fail); background: #fdf8f7; }
+  .check .mark { font-weight: 800; font-size: .95rem; }
+  .check.ok .mark { color: var(--pass); }
+  .check.miss .mark { color: var(--fail); }
+  .check h4 { margin: 0 0 2px; font-size: .93rem; }
+  .check .snip { font-family: var(--mono); font-size: .78rem; background: #f4f7f7; border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; color: var(--ink-2); display: inline-block; margin-top: 4px; max-width: 100%; overflow-wrap: anywhere; }
+  .check .why { font-size: .84rem; color: var(--ink-2); margin-top: 5px; }
+  .verdict { padding: 14px 16px; border-radius: 10px; font-size: .95rem; margin: 14px 0; }
+  .verdict.bad { background: var(--fail-soft); border: 1px solid #f0cfcc; color: #6a1a15; }
+  .verdict.good { background: var(--pass-soft); border: 1px solid #c9e6d5; color: #0a5236; }
+  .toolgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .toolgrid { grid-template-columns: 1fr; } }
+  textarea#paste { min-height: 300px; font-size: .8rem; }
+  table.checklist { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  table.checklist th, table.checklist td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.checklist th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .copybox { font-family: var(--mono); font-size: .8rem; white-space: pre-wrap; background: #f7fafa; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+</style>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="../index.html#how" class="hide-sm">How it works</a>
+      <a href="../guides/index.html" class="hide-sm">Guides</a>
+      <a href="../methodology.html" class="hide-sm">Rules</a>
+      <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band tight" style="padding-top:34px">
+  <div class="site-wrap">
+    <div class="eyebrow">Free · no account · text stays in this page</div>
+    <h1 style="font-size:1.7rem;margin-bottom:8px">Can this certificate support a release decision?</h1>
+    <p class="sec-sub" id="intro">Paste the certificate text. The check looks for the six items a receiving site needs before a value can be judged at all, and quotes the line it used for each one.</p>
+
+    <div class="toolgrid">
+      <div>
+        <label class="field">
+          <span>Certificate text</span>
+          <textarea id="paste" placeholder="CERTIFICATE OF ANALYSIS&#10;Product: Ground cumin&#10;Lot No: 26-1211-A&#10;..."></textarea>
+        </label>
+        <div class="row">
+          <button class="btn btn-primary" id="run">Check this certificate</button>
+          <button class="btn" id="sample-good">Load a complete example</button>
+          <button class="btn" id="sample-bad">Load a weak example</button>
+        </div>
+        <p class="field-hint">Text only. A PDF cannot be read here — open the PDF and copy the table.</p>
+      </div>
+
+      <div>
+        <div id="out">
+          <div class="tool-card">
+            <h3>What is checked</h3>
+            <ul class="small" style="margin:8px 0 0;padding-left:18px;color:var(--ink-2);display:grid;gap:5px">
+              <li>Lot or batch identity</li>
+              <li>Specification reference <i>and</i> version</li>
+              <li>Test method per parameter</li>
+              <li>Limit to compare the result with</li>
+              <li>A numeric result with a unit</li>
+              <li>A named approver and a date</li>
+            </ul>
+            <p class="small muted" style="margin:10px 0 0">What it does not do: judge the values. That needs your specification — which is what the
+              <a href="../app.html">workspace</a> does.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="checklist">
+  <div class="site-wrap">
+    <div class="eyebrow">Also free</div>
+    <h2 class="sec">The twelve fields to ask for on every certificate</h2>
+    <p class="sec-sub">Send this list once, with the purchase order, instead of sending certificates back one at a time.</p>
+    <div class="table-wrap">
+      <table class="checklist">
+        <thead><tr><th style="width:34%">Field</th><th>What it has to contain</th></tr></thead>
+        <tbody id="checklist-body"></tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:10px">Print this page (Ctrl/Cmd + P) and keep it at the receiving desk.</p>
+  </div>
+</section>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="../index.html">CoaDesk</a>
+      <a href="../app.html">Workspace</a>
+      <a href="../methodology.html">Rules</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+    <p>The pre-check looks for the presence of items in the text you paste. It does not verify that the certificate is genuine, and it is not a laboratory, a certification body or regulatory advice.</p>
+  </div>
+</footer>
+
+</main>
+
+<script src="precheck.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  var paste = document.getElementById('paste');
+
+  var GOOD = [
+    'CERTIFICATE OF ANALYSIS',
+    'Supplier: Anatolia Spice Trading BV (sample)',
+    'Product: Ground cumin   Code: SP-001',
+    'Lot No: 26-1211-A',
+    'Manufactured: 2026-12-10   Best before: 2027-12-10',
+    'Customer specification: Nordfood AB spec v3, effective 2026-11-30',
+    '',
+    'Parameter            Method          Limit            Result',
+    'Moisture             ISO 712         max 10.0 %       9.4 %',
+    'Total plate count    ISO 4833-1      max 100000 CFU/g 120000 CFU/g',
+    'Salmonella           ISO 6579        ND / 25 g        ND',
+    'Lead                 AOAC 999.10     max 2.0 mg/kg    < 0.05 mg/kg (LOQ 0.05)',
+    '',
+    'Approved by: J. Park, QA manager   2026-12-12'
+  ].join('\n');
+
+  var BAD = [
+    'CERTIFICATE OF ANALYSIS',
+    'Product: Ground cumin',
+    'Appearance: Conforms',
+    'Purity: Conforms',
+    'Microbiology: Conforms',
+    'Issued by the supplier.'
+  ].join('\n');
+
+  document.getElementById('sample-good').addEventListener('click', function () {
+    paste.value = GOOD; run();
+  });
+  document.getElementById('sample-bad').addEventListener('click', function () {
+    paste.value = BAD; run();
+  });
+  document.getElementById('run').addEventListener('click', run);
+
+  document.getElementById('checklist-body').innerHTML = CDP.CHECKLIST.map(function (row) {
+    return '<tr><td><b>' + row[0] + '</b></td><td>' + row[1] + '</td></tr>';
+  }).join('');
+
+  /* One next step after every result. The pre-check is about the paper; whether
+     the lot may ship is a decision with a limit, a version and a signature. */
+  var NEXT = '<div class="nextstep">' +
+    '<p class="ns-line"><b>This check is about the paper, not the lot.</b> Whether it may ship turns on the limit that applies to this product, this customer and this specification version, and on who signed the decision.</p>' +
+    '<p class="ns-line">The decision record, the specification versions and each customer\'s limits are what the workspace keeps. It runs in this browser, with no account.</p>' +
+    '<a class="btn btn-primary btn-sm" href="../app.html">Open the workspace</a>' +
+    '</div>';
+
+  function esc(s) {    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function run() {
+    var text = paste.value;
+    if (!text.trim()) {
+      out.innerHTML = '<div class="banner warn">Paste the certificate text first.</div>';
+      return;
+    }
+    var r = CDP.run(text);
+    var rows = r.items.map(function (i) {
+      return '<div class="check ' + (i.ok ? 'ok' : 'miss') + '">' +
+        '<div class="mark">' + (i.ok ? '✓' : '✕') + '</div>' +
+        '<div><h4>' + esc(i.label) + '</h4>' +
+        (i.snippet ? '<div class="snip">' + esc(i.snippet) + '</div>' : '') +
+        (i.ok ? '' : '<div class="why">' + esc(i.why) + '</div>') +
+        '</div></div>';
+    }).join('');
+
+    var extra = '';
+    if (r.conclusionOnly) {
+      extra = '<div class="banner warn" style="margin-top:10px"><div><b>Conclusions instead of numbers.</b> The text states that the product conforms but carries no numeric result with a unit. A receiving site cannot apply its own limit to that.</div></div>';
+    }
+
+    var request = '';
+    if (r.missing.length) {
+      request = '<div class="card" style="margin-top:14px"><div class="card-head"><h2>What to ask the supplier</h2>' +
+        '<span class="spacer"></span><button class="btn btn-sm" id="copy-req">Copy</button></div>' +
+        '<div class="card-body"><pre class="copybox" id="req">' + esc(CDP.requestText(r, '')) + '</pre></div></div>';
+    }
+
+    out.innerHTML = '<div class="verdict ' + (r.found === r.total ? 'good' : 'bad') + '"><b>' + r.found + ' of ' + r.total + '</b> items found. ' + esc(r.verdict) + '</div>' +
+      '<div class="checkout">' + rows + '</div>' + extra + request + NEXT;
+
+    var copyBtn = document.getElementById('copy-req');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var node = document.getElementById('req');
+        var range = document.createRange();
+        range.selectNodeContents(node);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        try { document.execCommand('copy'); copyBtn.textContent = 'Copied'; }
+        catch (e) { copyBtn.textContent = 'Select and copy'; }
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>

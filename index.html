@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoaDesk — lot release against the specification your customer signed</title>
+<meta name="description" content="Compare the results on a certificate of analysis with the limits that apply to this customer, this product and this specification version. Release, hold or reject with the reason written down. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoaDesk">
+<meta property="og:title" content="CoaDesk — lot release against the specification your customer signed">
+<meta property="og:description" content="Same lot, two customers, two answers. Compare COA results with the limits that apply to this customer, this product and this specification version. Runs in your browser; nothing is uploaded.">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="#how" class="hide-sm">How it works</a>
+      <a href="#pricing" class="hide-sm">Pricing</a>
+      <a href="guides/index.html">Guides</a>
+      <a href="tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="site-wrap">
+    <h1>A certificate of analysis says what was tested. It does not say whether this lot may ship.</h1>
+    <p class="lede">
+      CoaDesk compares the results on a COA with the limits that apply to <b>this product, this customer and this
+      specification version</b>, then holds the decision — release, hold or reject — with the reason, the approver and the date.
+      The printed certificate carries the specification version it was judged against.
+    </p>
+    <div class="cta">
+      <a class="btn btn-primary" href="app.html">Open the workspace</a>
+      <a class="btn" href="app.html#/dashboard">Try it with sample data</a>
+      <span class="note">No account. No upload. Data stays in your browser.</span>
+    </div>
+    <div class="facts">
+      <span><b>6</b> sample products, <b>3</b> customers, <b>12</b> specification versions</span>
+      <span>Rule-checked verdicts: <b>R1–R10</b></span>
+      <span><b>243</b> automated decision tests</span>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="site-wrap">
+    <div class="eyebrow">What goes wrong</div>
+    <h2 class="sec">The certificate is fine. The judgement is missing.</h2>
+    <p class="sec-sub">Three sentences that come up in receiving inspections, supplier audits and claims.</p>
+    <div class="quotes">
+      <div class="quote"><p>"The COA says Conforms. It does not say to what."</p><cite>Incoming inspection, spice importer</cite></div>
+      <div class="quote"><p>"Our limit was 12.0 %. Theirs was 10.0 %. We found out when the pallet arrived."</p><cite>Supplier quality, bakery group</cite></div>
+      <div class="quote"><p>"Nobody could tell me which revision of the specification the lot was tested against."</p><cite>QA manager, co-packer</cite></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="site-wrap">
+    <div class="two">
+      <div>
+        <div class="eyebrow">How it works</div>
+        <h2 class="sec">Four steps, in the order a receiving site already works.</h2>
+        <div class="steps" style="margin-top:18px">
+          <div class="step"><div class="n">1</div><div><h3>Enter the limits once, per product and per customer</h3>
+            <p>Parameter, method, unit, lower and upper limit, and the supplier limit printed on your own COA. A version gets an effective date. Changing a limit creates the next version — it does not edit the one a lot was judged against.</p></div></div>
+          <div class="step"><div class="n">2</div><div><h3>Record the results — by hand or paste the lab table</h3>
+            <p><span class="mono">&lt; 0.05</span>, <span class="mono">ND</span>, <span class="mono">&gt; 10</span> and blanks are kept as written. A blank stays <b>not reported</b> and holds the lot; it never counts as a pass.</p></div></div>
+          <div class="step"><div class="n">3</div><div><h3>Read the decision, not a score</h3>
+            <p>Each parameter gets PASS, HOLD, FAIL or NOT REPORTED with the rule that fired — the limit comparison, the LOQ, the unit conversion, a missing method, a date that cannot be right. The lot gets RELEASE, HOLD or REJECT.</p></div></div>
+          <div class="step"><div class="n">4</div><div><h3>Print and sign</h3>
+            <p>COA with the specification version on it, a rejection notice to the supplier when it fails, and an audit pack for the lot file. A decision is only stored with an approver, a date and — for a hold or reject — a reason.</p></div></div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="bar"><b>LOT 26-1211-A</b> · Ground cumin · Customer: Nordfood AB · <span class="mono">spec v3 · effective 2026-11-30</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Parameter</th><th>Limit</th><th>Result</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>Moisture</td><td class="n">≤ 10.0 %</td><td class="n">9.4 %</td><td><span class="chip v-pass">PASS</span></td></tr>
+            <tr><td>Total plate count</td><td class="n">≤ 100,000 CFU/g</td><td class="n">120,000 CFU/g</td><td><span class="chip v-fail">FAIL</span></td></tr>
+            <tr><td>Salmonella</td><td class="n">ND / 25 g</td><td class="n">ND</td><td><span class="chip v-pass">PASS</span></td></tr>
+            <tr><td>Lead</td><td class="n">≤ 2.0 mg/kg</td><td class="n">&lt; 0.05 mg/kg</td><td><span class="chip v-pass">PASS</span></td></tr>
+            <tr><td>Aflatoxin B1</td><td class="n">≤ 5.0 µg/kg</td><td class="n">—</td><td><span class="chip v-nr">NOT REPORTED</span></td></tr>
+            <tr><td>Pesticide residues</td><td class="n">ND</td><td class="n">—</td><td><span class="chip v-nr">NOT REPORTED</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="foot"><span class="chip v-hold">HOLD</span> <span>1 fail, 2 not reported. TPC is inside <b>your printed limit</b> (≤ 500,000) and outside <b>their</b> limit (≤ 100,000). Aflatoxin and pesticide results were not supplied.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="site-wrap">
+    <div class="two">
+      <div>
+        <div class="eyebrow">Same lot, two customers</div>
+        <h2 class="sec">One lot, two specifications, two different answers.</h2>
+        <p class="sec-sub">This is the part spreadsheets get wrong. The limits live with the customer, not with the product, so the same results can pass one contract and fail another. CoaDesk shows both, and the printed COA says which one it used.</p>
+        <p style="font-size:.89rem;color:var(--ink-2)">In the sample workspace, lot 26-1211-A is a hold for Nordfood AB (TPC limit 1×10<sup>5</sup>) and releasable for Bäckerei Klein (5×10<sup>5</sup>). Switch the "judged against" list and the reason changes with it.</p>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Specification</th><th>TPC limit</th><th>Disposition</th></tr></thead>
+        <tbody>
+          <tr><td>Nordfood AB spec v3<br><span class="small muted">effective 2026-11-30</span></td><td class="mono">≤ 100,000 CFU/g</td><td><span class="chip v-hold">HOLD</span></td></tr>
+          <tr><td>Bäckerei Klein spec v2<br><span class="small muted">effective 2026-03-01</span></td><td class="mono">≤ 500,000 CFU/g</td><td><span class="chip v-pass">RELEASE</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="site-wrap">
+    <div class="two">
+      <div>
+        <div class="eyebrow">Free, no account</div>
+        <h2 class="sec">COA pre-check</h2>
+        <p class="sec-sub" style="margin-bottom:10px">Before you paste a supplier certificate anywhere, check whether it can support a decision at all.
+          The pre-check looks for the six things a receiving site needs: lot identity, the specification reference and its version,
+          the test method, the limit for each parameter, a numeric result with its unit, and a named approver with a date.</p>
+        <a class="btn btn-primary" href="tools/coa-precheck.html">Run the pre-check</a>
+      </div>
+      <div class="tool-card">
+        <h3>What it tells you</h3>
+        <p class="small" style="color:var(--ink-2);margin-bottom:8px">A result like <span class="mono">"Conforms"</span> with no number is not evidence. The pre-check says which items are missing and quotes the line it used, so you can send the supplier a specific request instead of the whole certificate back.</p>
+        <p class="small muted" style="margin:0">It runs in the page. The text you paste is not sent anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="guides">
+  <div class="site-wrap">
+    <div class="eyebrow">Guides</div>
+    <h2 class="sec">The practice behind the decisions</h2>
+    <p class="sec-sub">Twelve guides on COAs and lot release, written for the person who signs: specification versions, customer limits, &lt;LOQ, rejection wording, spice, honey and blend certificates, and the 21 CFR 111.75 conditions for relying on a supplier certificate.</p>
+    <div class="guide-strip">
+      <a href="guides/how-to-read-a-coa-7-checks.html"><b>How to read a COA in 7 checks</b><span>Lot identity, version, coverage, method, limits, the LOQ position, the signature.</span></a>
+      <a href="guides/customer-specific-specification-limits.html"><b>Customer-specific limits</b><span>One lot, two customers, two answers. Which version governed the release.</span></a>
+      <a href="guides/loq-and-why-it-matters.html"><b>What &lt;LOQ means at release</b><span>Below the limit of quantification is not zero, and the LOQ against the limit decides.</span></a>
+      <a href="guides/fda-coa-21-cfr-111-75.html"><b>21 CFR 111.75 in practice</b><span>The five conditions for relying on a supplier certificate. Checked 2026-12-17.</span></a>
+    </div>
+    <p style="margin-top:14px"><a class="btn" href="guides/index.html">All twelve guides</a></p>
+  </div>
+</section>
+
+<section class="band" id="pricing">
+  <div class="site-wrap">
+    <div class="eyebrow">Pricing</div>
+    <h2 class="sec">Priced under the tools that already do half of this.</h2>
+    <p class="sec-sub">One workspace, one browser, no server. Checkout opens after launch; until then the workspace is free to use with your own data.</p>
+    <div class="price-grid">
+      <div class="plan">
+        <h3>Free</h3><div class="tagline">Try the decision</div>
+        <div class="price">$0</div>
+        <ul><li>2 products</li><li>5 lots</li><li>Sample workspace</li><li>Every rule R1–R10, the COA and the rejection notice</li></ul>
+      </div>
+      <div class="plan hi">
+        <h3>Solo</h3><div class="tagline">One plant, one reviewer</div>
+        <div class="price">$49<small>/mo</small></div>
+        <div class="small muted">or $399/year</div>
+        <ul><li>50 products, 500 lots/year</li><li>Customer-specific limits</li><li>COA, rejection notice, audit pack</li><li>Review mode for received certificates</li><li>Audit log, JSON backup</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Plant</h3><div class="tagline">Two lines or more</div>
+        <div class="price">$149<small>/mo</small></div>
+        <div class="small muted">or $1,190/year</div>
+        <ul><li>Unlimited products</li><li>Multiple lines</li><li>White-label COA <span class="small muted">(roadmap)</span></li><li>Specification version diff</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Lab / Consultant</h3><div class="tagline">Reviewing for others</div>
+        <div class="price">$299<small>/mo</small></div>
+        <ul><li>10 customer workspaces</li><li>Review on the client's behalf</li><li>Custom report headers</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Lite</h3><div class="tagline">No recurring card</div>
+        <div class="price">$99<small> once</small></div>
+        <ul><li>One year, Solo features</li><li>Updates included</li></ul>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:12px">Prices are the planned launch prices. Nothing is charged in this build: there is no checkout, and the plan selector in Settings is a preview. The plan limits and the white-label COA are what each tier will get — the build itself does not enforce them yet, and it prints no watermark.</p>
+  </div>
+</section>
+
+<section class="band" id="not-built">
+  <div class="site-wrap">
+    <div class="eyebrow">Limits</div>
+    <h2 class="sec">What this build does not do</h2>
+    <p class="sec-sub">A release tool that overstates itself is worse than a spreadsheet, because it looks decided. These are not built yet.</p>
+    <div class="notbuilt">
+      <div><span class="x">×</span><span>Multi-user sync. One browser holds one workspace today; the JSON backup is how it moves.</span></div>
+      <div><span class="x">×</span><span>Reading a certificate PDF. Tables are pasted or typed (CSV); the pre-check reads pasted text.</span></div>
+      <div><span class="x">×</span><span>Licence check and payment. The plan selector is a preview.</span></div>
+      <div><span class="x">×</span><span>White-label PDF and the audit pack merge across lots — the Plant items.</span></div>
+      <div><span class="x">×</span><span>ERP or LIMS integration. There is no API in this build.</span></div>
+      <div><span class="x">×</span><span>Automatic re-judgement of older lots when a specification changes. You choose the version to judge against.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="site-wrap">
+    <div class="eyebrow">Questions</div>
+    <h2 class="sec">Straight answers</h2>
+    <div class="faq" style="margin-top:14px">
+      <details open><summary>Where does the data live?</summary>
+        <p>In this browser's IndexedDB, on your machine. There is no account, no upload and no analytics call in the workspace. "Back up (JSON)" writes one file you can keep anywhere and restore on another machine.</p></details>
+      <details><summary>Is there an AI model deciding?</summary>
+        <p>No. Every verdict is arithmetic on the numbers you entered and the limits you wrote: comparison, rounding at the specification precision, unit conversion, and the presence checks. Nothing is generated, and nothing leaves the page.</p></details>
+      <details><summary>What does "&lt; LOQ" do to a verdict?</summary>
+        <p>A result below the limit of quantification passes a maximum limit only when the LOQ itself is below that limit. If the LOQ is at or above the limit, the result cannot demonstrate conformance and the lot is held. A LOQ that is not stated is treated the same way.</p></details>
+      <details><summary>Why does 10.04 % pass a 10.0 % limit?</summary>
+        <p>Because 10.04 rounds to 10.0 at the precision the limit is written to, which is the usual convention when a lab reports more decimals than the specification uses. 10.05 rounds to 10.1 and fails. The rule is printed on every verdict, and the rounding rule is described on the <a href="methodology.html">rules page</a>.</p></details>
+      <details><summary>Can I use this instead of a certification?</summary>
+        <p>No. CoaDesk records test results against a specification you entered. It is not a laboratory, not a certification body and not regulatory advice. The release decision and its signature stay with your qualified person.</p></details>
+      <details><summary>Who is it for?</summary>
+        <p>Spice, herb, honey, sauce and dairy suppliers who issue a COA per lot; importers and distributors who have to review what arrives; co-packers, labs and consultants reviewing on someone else's behalf.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="site-wrap">
+    <div class="two">
+      <div>
+        <h2 class="sec" style="font-size:1.1rem">Open the sample workspace</h2>
+        <p class="small" style="color:var(--ink-2)">Fictional companies, six products, three customers, twelve specification versions. One lot passes for one customer and fails for another; one has an impossible test date; one is waiting for a signature.</p>
+        <a class="btn btn-primary" href="app.html">Open CoaDesk</a>
+      </div>
+      <div>
+        <h2 class="sec" style="font-size:1.1rem">Read the rules first</h2>
+        <p class="small" style="color:var(--ink-2)">R1–R10, the rounding and LOQ conventions, and what the tool refuses to print.</p>
+        <a class="btn" href="methodology.html">Rules and method</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="app.html">Workspace</a>
+      <a href="tools/coa-precheck.html">COA pre-check</a>
+      <a href="guides/index.html">Guides</a>
+      <a href="methodology.html">Rules</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice. Sample data is fictional.</p>
+    <p>© 2026 CoaDesk, operated by Lee Jiyoung (Republic of Korea). Name and domain subject to change before launch.</p>
+    <p>Questions: <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a></p>
+  </div>
+</footer>
+
+</main>
+</body>
+</html>

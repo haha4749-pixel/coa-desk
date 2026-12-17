@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules and method — CoaDesk</title>
+<meta name="description" content="The ten rules CoaDesk applies to every judgement: blanks, rounding at the specification precision, supplier versus customer limits, LOQ handling, unit conversion, methods, specification versions, dates, signatures and wording.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/methodology.html">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/methodology.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .rule-item { display: grid; grid-template-columns: 54px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .rule-item .code { font-family: var(--mono); font-weight: 700; font-size: .95rem; color: var(--brand-dark); background: var(--brand-soft); border-radius: 7px; padding: 3px 8px; height: fit-content; text-align: center; }
+  .rule-item h3 { margin: 0 0 4px; font-size: 1rem; }
+  .rule-item p { margin: 0; font-size: .9rem; color: var(--ink-2); max-width: 52em; }
+  .rule-item .ex { margin-top: 8px; font-family: var(--mono); font-size: .8rem; background: #f7fafa; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--ink-2); }
+  .prose { max-width: 46em; }
+  .prose p, .prose li { font-size: .92rem; color: var(--ink-2); }
+  .prose h2 { margin-top: 30px; }
+</style>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="index.html" class="hide-sm">Home</a>
+      <a href="guides/index.html">Guides</a>
+      <a href="tools/coa-precheck.html">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band tight" style="padding-top:34px">
+  <div class="site-wrap">
+    <div class="eyebrow">Rules</div>
+    <h1 style="font-size:1.75rem;margin-bottom:8px">What the tool does with your numbers</h1>
+    <p class="sec-sub">Every verdict on screen and on a printed document comes from one of these ten rules, applied in this order. The rule code is printed beside the reason, so a reviewer can check the reasoning instead of trusting the colour.</p>
+
+    <div id="rules"></div>
+
+    <div class="prose">
+      <h2>Rounding, in one paragraph</h2>
+      <p>A limit is stored as the text the specification uses: <span class="mono">10.0</span>, <span class="mono">0.5</span>, <span class="mono">100000</span>. A result is compared at that precision, half-up. So 10.04 % against a limit of 10.0 % is 10.0 % and passes; 10.05 % is 10.1 % and fails. A result that is outside the limit at the specification's precision is never rounded back inside it. Where the specification writes its limit without decimals (<span class="mono">40</span>, <span class="mono">100000</span>), the comparison is at whole numbers. Counts reported in log<sub>10</sub> are converted first, then compared at two decimals.</p>
+
+      <h2>Below the limit of quantification</h2>
+      <p><span class="mono">&lt; 0.05 mg/kg</span> is a statement about the method, not a measurement. It supports a maximum limit only when the LOQ is below that limit: LOQ 0.05 against a limit of 2.0 is fine; LOQ 2.0 against a limit of 2.0 is not, because nothing was shown. If the LOQ is not stated, the result is held rather than assumed.</p>
+
+      <h2>Units</h2>
+      <p>Mass fractions convert within the same family: mg/kg, ppm, µg/kg, ppb, g/kg, mg/g, %, g/100 g. Counts convert between CFU/g, MPN/g and log<sub>10</sub> CFU/g. A result in another unit is converted and the conversion is printed beside the result — never applied silently. Units that cannot be related (mass against count) stop the comparison and hold the lot.</p>
+
+      <h2>Specification versions</h2>
+      <p>A version is not edited once a lot has been judged against it. Changing a limit creates the next version with its own effective date; the previous versions stay. The default version for a lot is the one that was in force on its manufacture date. The lot screen shows the newer version and what the outcome would be under it, but the choice is yours and the record keeps the version that was used.</p>
+
+      <h2>The signature</h2>
+      <p>A disposition is only stored with an approver, a date, and — for a hold or a rejection — a reason. The tool will not record a release against a judgement that is a hold, a rejection, or a set of results with blanks in it. That is a deliberate dead end: re-test, get the missing results, or reject.</p>
+
+      <h2>What is verified, and how</h2>
+      <p>243 automated cases run against the engine in a headless browser, covering each rule at its boundary: rounding either side of the limit, LOQ at, below and above the limit, unit conversions, method statements, specification dates, dispositions, signatures, wording, CSV import and backup validation. They run in a headless browser against the same files this site serves, and are part of the build, not a one-off check.</p>
+
+      <h2>What this is not</h2>
+      <p>CoaDesk does not analyse samples, does not verify that a certificate is genuine, and does not decide whether a product is safe or lawful. It compares the numbers you enter with the limits you entered, and records who signed. 21 CFR 111.75(a)(2)(ii) and 117.475 are mentioned on the product page only because they are the reason records of this kind exist; nothing here is legal or regulatory advice.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="index.html">CoaDesk</a>
+      <a href="app.html">Workspace</a>
+      <a href="tools/coa-precheck.html">Pre-check</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>This tool compares recorded test results with the specification you entered. It is not a laboratory, a certification body or regulatory advice.</p>
+  </div>
+</footer>
+
+</main>
+
+<script src="assets/js/engine.js"></script>
+<script>
+(function () {
+  var E = window.CD.Engine;
+  var extra = {
+    R1: 'Moisture, aflatoxin B1 and pesticide residues are absent from a certificate: three parameters are NOT REPORTED and the lot is held.',
+    R2: 'Limit 10.0 %. Results 10.04 (passes, at the limit) and 10.05 (fails, 10.1 at one decimal).',
+    R3: 'TPC 120,000 CFU/g against a supplier limit of 500,000 and a customer limit of 100,000: FAIL for that customer.',
+    R4: '< 0.05 mg/kg with LOQ 0.05 against a limit of 2.0 mg/kg: pass. The same notation with LOQ 5 mg/kg: hold.',
+    R5: 'A count reported as 2.9 log10 CFU/g against a limit of 10,000 CFU/g is converted to 794 CFU/g and the conversion is printed.',
+    R6: 'The specification names ISO 712; the certificate says "standard method": the result is held.',
+    R7: 'A lot made on 2026-11-20 judged against a version effective 2026-12-01 is flagged as judged against a version that did not exist yet.',
+    R8: 'A test date of 2026-12-09 for a lot manufactured on 2026-12-12 is an error; the lot cannot be released on that record.',
+    R9: 'A release button stays closed while the judgement is a hold, and a hold needs a reason before it can be signed.',
+    R10: 'The printed certificate says "evidence of testing against Nordfood AB spec v3"; it never says compliant or certified.'
+  };
+  document.getElementById('rules').innerHTML = E.RULES.map(function (r) {
+    return '<div class="rule-item"><div class="code">' + r.code + '</div><div>' +
+      '<h3>' + r.title + '</h3><p>' + r.text + '</p>' +
+      (extra[r.code] ? '<div class="ex">' + extra[r.code] + '</div>' : '') +
+      '</div></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

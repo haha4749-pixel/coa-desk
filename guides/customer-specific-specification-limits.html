@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer-Specific Specification Limits — CoaDesk Guides</title>
+<meta name="description" content="One product, several buyers, different limits. How to store a customer specification as an overlay on your own and judge each shipment against the right version.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/guides/customer-specific-specification-limits.html">
+<meta property="og:title" content="Customer-Specific Specification Limits">
+<meta property="og:description" content="One lot can pass one customer and fail another. How to keep the overlay attached to the shipment.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/guides/customer-specific-specification-limits.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/guides.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Customer-Specific Specification Limits","description":"How to layer customer limits over a standard specification and judge each shipment against the right version.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"CoaDesk"},"publisher":{"@type":"Organization","name":"CoaDesk"},"mainEntityOfPage":"https://haha4749-pixel.github.io/coa-desk/guides/customer-specific-specification-limits.html"}
+</script>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="../index.html#how" class="hide-sm">How it works</a>
+      <a href="../index.html#pricing" class="hide-sm">Pricing</a>
+      <a href="index.html">Guides</a>
+      <a href="../tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main class="site-wrap doc-wrap doc">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">CoaDesk</a><span class="sep">/</span><a href="index.html">Guides</a><span class="sep">/</span><span>Customer limits</span></nav>
+
+  <div class="guide-head">
+    <div class="eyebrow">Guide 05 · Customer specs</div>
+    <h1>Customer-Specific Specification Limits</h1>
+    <p class="guide-lead">Your specification describes the product. A customer specification describes what one buyer will accept. They are rarely the same document, and the lot that gets rejected at the receiving dock is usually one that was released against the wrong one.</p>
+    <div class="guide-meta"><span>Updated 17 December 2026</span><span>7 min read</span><span>Record-keeping guidance, not legal advice</span></div>
+  </div>
+
+  <div class="callout"><b>Decision support, not legal advice.</b> Which limits bind a shipment is a contract question. This guide covers how to record and apply them so the decision at release matches the one at receiving.</div>
+
+  <div class="toc">
+    <div class="eyebrow">In this guide</div>
+    <ol>
+      <li><a href="#overlay">An overlay, not a second product</a></li>
+      <li><a href="#example">One lot, three customers</a></li>
+      <li><a href="#rules">Five rules for customer limits</a></li>
+      <li><a href="#precision">Write the limit at the precision you mean</a></li>
+      <li><a href="#faq">Questions that come up</a></li>
+    </ol>
+  </div>
+
+  <h2 id="overlay">An overlay, not a second product</h2>
+  <p>Treat your own specification as the base rule for the product and each customer specification as an overlay for shipments to that customer. One buyer tightens a microbiological limit. Another adds a parameter your own specification does not include. A third accepts your limits but requires a named method.</p>
+  <table>
+    <thead><tr><th>Layer</th><th>Example</th><th>Applies to</th></tr></thead>
+    <tbody>
+      <tr><td>Own specification, version 5</td><td>Parameter Y, maximum 10, method Z</td><td>All lots of the product</td></tr>
+      <tr><td>Customer A, version 3</td><td>Parameter Y, maximum 8</td><td>Shipments to A only</td></tr>
+      <tr><td>Customer B, version 1</td><td>Parameter Y, maximum 10; added parameter W, maximum 2</td><td>Shipments to B only</td></tr>
+      <tr><td>Customer C</td><td>No overlay; own specification applies</td><td>Shipments to C</td></tr>
+    </tbody>
+  </table>
+  <p>The trouble starts when these overlays live in email threads and personal spreadsheets. The lot is released against the base specification, shipped, and rejected against a limit nobody checked at release. The product did nothing wrong; the release was made against the wrong rule.</p>
+
+  <h2 id="example">One lot, three customers</h2>
+  <div class="example">
+    <div class="label">Lot 26-1211-A, ground cumin</div>
+    <p><b>Total plate count:</b> 120,000 CFU/g.</p>
+    <p>Customer A's specification version sets a maximum of 100,000 CFU/g. Result: FAIL for A.</p>
+    <p>Customer B's specification version sets a maximum of 500,000 CFU/g. Result: PASS for B, provided every other parameter required by B is reported.</p>
+    <p>Customer C applies your own specification, which also sets 500,000 CFU/g. Result: PASS for C.</p>
+    <p>One lot, one certificate, two dispositions. That is normal. What the record has to capture is which overlay was used for which decision.</p>
+  </div>
+
+  <h2 id="rules">Five rules for customer limits</h2>
+  <div class="steps">
+    <div class="step-item"><div class="num">1</div><div><h3>Version every customer specification</h3><p>When a customer changes a limit, save it as a new version with an effective date. Editing the old version in place removes the rule that earlier shipments were judged against.</p></div></div>
+    <div class="step-item"><div class="num">2</div><div><h3>Record both versions on the lot</h3><p>The disposition should name your specification version and the customer specification version. One identifier alone does not say which limits governed.</p></div></div>
+    <div class="step-item"><div class="num">3</div><div><h3>Check unreported parameters per customer</h3><p>A parameter required only by customer B is still unreported for a shipment to B, even when the lot is fine for customer C. The missing result holds that shipment and not the other one.</p></div></div>
+    <div class="step-item"><div class="num">4</div><div><h3>Compare at the limit's precision</h3><p>Results are compared at the precision the limit is written to, rounding half up. A customer maximum of 8.0 is compared at one decimal: 8.04 is 8.0 and inside, 8.05 is 8.1 and outside. Truncating 8.06 to 8.0 is a decision to pass, not a comparison.</p></div></div>
+    <div class="step-item"><div class="num">5</div><div><h3>Reassign deliberately</h3><p>A lot rejected for A can be released to C if it meets C's requirements. Record that as a new decision by the approver, with its own date, not as an edit to the earlier one.</p></div></div>
+  </div>
+
+  <h2 id="precision">Write the limit at the precision you mean</h2>
+  <p>The precision of the limit is part of the requirement. A maximum written as <span class="mono">8</span> is compared at whole numbers, so 8.4 rounds to 8 and passes. A maximum written as <span class="mono">8.0</span> still passes 8.04 but fails 8.05. A maximum of <span class="mono">8.00</span> passes 8.004 and fails 8.005.</p>
+  <p>If a contract says "not more than 8.0", enter 8.0, not 8. If the method reports three decimals and the customer reviews three decimals, agree what the limit means before the first shipment rather than at the first rejection. Writing the limit with too few decimals quietly widens it; writing it with more than the method can measure narrows it in a way no laboratory can meet.</p>
+  <p>CoaDesk stores limits as text for this reason. The number alone cannot remember the precision the comparison has to use, and a limit that forgets its precision changes the decision without anyone editing the specification.</p>
+
+  <h2 id="faq">Questions that come up</h2>
+  <div class="faq">
+    <details open><summary>A customer sent new limits by email. When do they take effect?</summary>
+      <p>Agree an effective date with the customer, enter the limits as a new customer version, and judge lots from that date under it. Until then the previous version governs, and the lot record shows which one was used.</p></details>
+    <details><summary>Should a customer specification ever be looser than ours?</summary>
+      <p>A customer may accept a wider limit than your own. Your specification still governs what you make unless quality formally approves an exception. In practice, apply the tighter of the two for each parameter and write that rule into the procedure.</p></details>
+    <details><summary>One customer requires a different method for the same parameter. What then?</summary>
+      <p>Record the method requirement in that customer's overlay. If the lot was tested by your standard method only, the disposition for that customer is a hold pending an approver decision or a re-test by the required method.</p></details>
+    <details><summary>Can we ship the same lot to two customers with different decisions?</summary>
+      <p>Yes, if the lot meets each customer's specification and your allocation procedure allows it. Each release is a separate decision against a named customer version, and both entries stay in the log.</p></details>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="which-spec-version-was-this-tested-against.html">Which specification version was this lot judged against?</a></li>
+      <li><a href="coa-vs-specification.html">COA vs specification</a></li>
+      <li><a href="writing-a-rejection-notice.html">Writing a rejection notice</a></li>
+    </ul>
+  </div>
+
+  <div class="cta-card">
+    <h2>Switch the customer and watch the answer change</h2>
+    <p>In the sample workspace, lot 26-1211-A is a hold for one customer and releasable for another. The "judged against" list changes the decision and the reason.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../app.html">Open the workspace</a>
+      <a class="btn" href="../methodology.html#rules">Rule R3</a>
+    </div>
+  </div>
+
+  <p class="doc-foot">CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice. <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../methodology.html">Rules R1–R10</a></p>
+</main>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="../index.html">CoaDesk</a>
+      <a href="../app.html">Workspace</a>
+      <a href="../tools/coa-precheck.html">COA pre-check</a>
+      <a href="../methodology.html">Rules</a>
+      <a href="index.html">Guides</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+    <p>CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>

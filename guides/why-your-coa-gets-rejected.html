@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Your COA Gets Rejected: Ten Document Defects — CoaDesk Guides</title>
+<meta name="description" content="Most COA rejections are document defects, not bad product. Lot mismatch, superseded specification version, missing method or LOQ, unreported parameters, truncation across a limit, and unsigned documents — with the fix for each.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/guides/why-your-coa-gets-rejected.html">
+<meta property="og:title" content="Why Your COA Gets Rejected: Ten Document Defects">
+<meta property="og:description" content="The defects buyers hold lots for, and what fixes each one before the truck leaves.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/guides/why-your-coa-gets-rejected.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/guides.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Why Your COA Gets Rejected: Ten Document Defects","description":"Most COA rejections are document defects. The ten defects buyers hold lots for, and what fixes each one.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"CoaDesk"},"publisher":{"@type":"Organization","name":"CoaDesk"},"mainEntityOfPage":"https://haha4749-pixel.github.io/coa-desk/guides/why-your-coa-gets-rejected.html"}
+</script>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="../index.html#how" class="hide-sm">How it works</a>
+      <a href="../index.html#pricing" class="hide-sm">Pricing</a>
+      <a href="index.html">Guides</a>
+      <a href="../tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main class="site-wrap doc-wrap doc">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">CoaDesk</a><span class="sep">/</span><a href="index.html">Guides</a><span class="sep">/</span><span>Rejected COAs</span></nav>
+
+  <div class="guide-head">
+    <div class="eyebrow">Guide 12 · Document defects</div>
+    <h1>Why Your COA Gets Rejected: Ten Document Defects</h1>
+    <p class="guide-lead">Buyers reject certificates, and put lots on hold, far more often for paperwork than for a genuinely out-of-specification result. That is good news: a document defect can be fixed before the truck leaves. Every defect below has the same shape — the approver cannot verify, from the document alone, that this lot meets the specification version and the customer's limits.</p>
+    <div class="guide-meta"><span>Updated 17 December 2026</span><span>8 min read</span><span>Record-keeping guidance, not legal advice</span></div>
+  </div>
+
+  <div class="callout"><b>Decision support, not legal advice.</b> Whether a certificate is acceptable, and whether a lot is returned or re-tested, is set by the contract and your procedure. This guide covers the document side.</div>
+
+  <div class="toc">
+    <div class="eyebrow">In this guide</div>
+    <ol>
+      <li><a href="#list">The ten defects</a></li>
+      <li><a href="#receive">If you receive the rejection</a></li>
+      <li><a href="#send">If you are the buyer</a></li>
+      <li><a href="#repeat">Stopping the repeat</a></li>
+      <li><a href="#faq">Questions that come up</a></li>
+    </ol>
+  </div>
+
+  <h2 id="list">The ten defects</h2>
+  <table>
+    <thead><tr><th>#</th><th>Defect</th><th>What the approver sees</th><th>Fix before sending</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Lot number mismatch</td><td>Certificate lot differs from the label or packing list lot</td><td>Reissue against the lot that shipped</td></tr>
+      <tr><td class="n">2</td><td>Superseded specification version</td><td>Limits from an older version, or no version at all</td><td>Check against the current version and cite it</td></tr>
+      <tr><td class="n">3</td><td>Missing parameter</td><td>A specification line simply absent</td><td>Report it, or expect a hold: unreported is not a pass</td></tr>
+      <tr><td class="n">4</td><td>"Pass" with no result</td><td>No number to compare with the limit</td><td>Print the result, the unit and the limit</td></tr>
+      <tr><td class="n">5</td><td>No method</td><td>The result cannot be judged for suitability</td><td>State the method for each parameter</td></tr>
+      <tr><td class="n">6</td><td>"ND" with no LOQ</td><td>Sensitivity unknown against a customer limit</td><td>Print the LOQ for every "&lt;" result</td></tr>
+      <tr><td class="n">7</td><td>Missing or wrong unit</td><td>The result is not comparable with the limit</td><td>State the unit and show any conversion</td></tr>
+      <tr><td class="n">8</td><td>Truncated across the limit</td><td>10.06 printed as 10.0 against a limit of 10.0</td><td>Round half up at the limit's precision: 10.06 is 10.1 and fails</td></tr>
+      <tr><td class="n">9</td><td>Unsigned or undated</td><td>No one accountable for the document</td><td>Named approver and date on the certificate</td></tr>
+      <tr><td class="n">10</td><td>Customer limits ignored</td><td>Meets your limit, fails the customer's</td><td>Check the customer version for the order, and say which one was used</td></tr>
+    </tbody>
+  </table>
+
+  <p>Defect 8 deserves a sentence of its own, because "rounding" and "truncation" get used as if they were the same. Rounding at the precision the limit is written to is a convention both sides can apply: a limit of 10.0 compared at one decimal passes 10.04 and fails 10.05. Truncation drops the trailing digits in one direction, so 10.06 becomes 10.0 and a fail becomes a release. The first is a rule; the second is a decision to pass disguised as a rule.</p>
+
+  <h2 id="receive">If you receive the rejection</h2>
+  <p>Ask which defect triggered it, and whether the buyer wants a corrected certificate, a re-test or return of the lot. Those are three different outcomes with three different records, and guessing costs a second round of emails.</p>
+  <p>A corrected certificate should be marked as corrected, and the change should be visible in your own records. Quietly replacing a PDF destroys trust faster than the original defect did. If the issue is a genuine out-of-specification result, say so and disposition accordingly: reject, re-test under procedure with a documented reason, or redirect the lot to a specification it meets.</p>
+
+  <h2 id="send">If you are the buyer</h2>
+  <p>Send a rejection notice that names the lot, the defect, the specification version applied, the customer version if any, and what you need next. "Please resend a valid COA" produces another invalid one. "Report total plate count with method and LOQ against Nordfood spec v3" produces something you can judge.</p>
+  <p>CoaDesk drafts that notice from the lot record — lot, version, reported values, failing parameter, disposition — and keeps the entry in the disposition log, so the notice and the record cannot tell different stories.</p>
+
+  <h2 id="repeat">Stopping the repeat</h2>
+  <p>Most repeat rejections come from a template that has no field for the thing that was missing. If a buyer holds a lot for a missing LOQ, the fix is not a reminder to the person who types the certificate; it is a column on the template and a check before the document leaves. The same is true for the specification version: a certificate template without a version field will keep producing certificates without one.</p>
+  <p>Run the outgoing certificate against the defect table before it is sent, against the current specification version and the customer version for the order. Log the check with the approver's name. One minute at dispatch is cheaper than one hold at receiving, and the log entry is what shows the check was a routine rather than a reaction to the last complaint.</p>
+
+  <h2 id="faq">Questions that come up</h2>
+  <div class="faq">
+    <details open><summary>Is a rejected COA the same as a rejected lot?</summary>
+      <p>No. A certificate can be rejected for document defects while the lot sits on hold waiting for a corrected document. Lot rejection is a disposition on the product. Record which one happened; the two have different consequences for stock and for the supplier.</p></details>
+    <details><summary>Can we just fix the PDF and resend?</summary>
+      <p>Fix the underlying record, mark the certificate as corrected, and keep both versions. A silent replacement makes the review log and the certificate disagree, which is a worse defect than the one you fixed.</p></details>
+    <details><summary>The buyer rejected for a missing LOQ and the result was "ND". Who is right?</summary>
+      <p>The buyer. Without the LOQ and the method, "ND" cannot be compared with a customer limit. Reissue with the LOQ stated.</p></details>
+    <details><summary>How do we stop repeat rejections?</summary>
+      <p>Add the missing field to the template, check every outgoing certificate against the current specification version and the customer version for the order, and keep the check in the record with a name and a date.</p></details>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="supplier-coa-review-log.html">Supplier COA review log</a></li>
+      <li><a href="coa-for-spices.html">COA for spices</a></li>
+      <li><a href="coa-for-honey.html">COA for honey</a></li>
+      <li><a href="coa-for-blends.html">COA for blends</a></li>
+    </ul>
+  </div>
+
+  <div class="cta-card">
+    <h2>Check the certificate before it leaves</h2>
+    <p>The free pre-check reports six presence checks on pasted text and drafts the request to send back. It does not judge the values.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../tools/coa-precheck.html">Run the pre-check</a>
+      <a class="btn" href="../app.html">Open the workspace</a>
+    </div>
+  </div>
+
+  <p class="doc-foot">CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice. <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../methodology.html">Rules R1–R10</a></p>
+</main>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="../index.html">CoaDesk</a>
+      <a href="../app.html">Workspace</a>
+      <a href="../tools/coa-precheck.html">COA pre-check</a>
+      <a href="../methodology.html">Rules</a>
+      <a href="index.html">Guides</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+    <p>CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>

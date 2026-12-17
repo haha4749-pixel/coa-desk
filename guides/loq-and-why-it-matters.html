@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What &lt;LOQ Means on a COA and Why It Matters at Release — CoaDesk Guides</title>
+<meta name="description" content="&lt;LOQ means below the limit of quantification, not zero. The comparison that decides a release is the LOQ against the specification limit. Six worked positions, plus what to do when the LOQ is too high.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/guides/loq-and-why-it-matters.html">
+<meta property="og:title" content="What &lt;LOQ Means on a COA">
+<meta property="og:description" content="A result below the limit of quantification proves something only when the LOQ is below the limit. Worked examples.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/guides/loq-and-why-it-matters.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/guides.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"What <LOQ Means on a COA and Why It Matters at Release","description":"Below the limit of quantification is not zero. How to compare the LOQ with the specification limit before release, hold or re-test.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"CoaDesk"},"publisher":{"@type":"Organization","name":"CoaDesk"},"mainEntityOfPage":"https://haha4749-pixel.github.io/coa-desk/guides/loq-and-why-it-matters.html"}
+</script>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="../index.html#how" class="hide-sm">How it works</a>
+      <a href="../index.html#pricing" class="hide-sm">Pricing</a>
+      <a href="index.html">Guides</a>
+      <a href="../tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main class="site-wrap doc-wrap doc">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">CoaDesk</a><span class="sep">/</span><a href="index.html">Guides</a><span class="sep">/</span><span>&lt;LOQ</span></nav>
+
+  <div class="guide-head">
+    <div class="eyebrow">Guide 06 · Methods</div>
+    <h1>What &lt;LOQ Means on a COA and Why It Matters at Release</h1>
+    <p class="guide-lead">A result written "&lt;LOQ" or "&lt; 0.10" reads like zero and is not zero. It says the method could not quantify the analyte at or below that value. Whether that supports a release depends on one comparison the certificate often does not make for you: the LOQ against the limit.</p>
+    <div class="guide-meta"><span>Updated 17 December 2026</span><span>7 min read</span><span>Record-keeping guidance, not legal advice</span></div>
+  </div>
+
+  <div class="callout"><b>Decision support, not legal advice.</b> Method suitability and reporting conventions belong to the laboratory, your specification and your customer agreement. This guide covers how the reported bound affects a release decision.</div>
+
+  <div class="toc">
+    <div class="eyebrow">In this guide</div>
+    <ol>
+      <li><a href="#terms">LOD, LOQ and the limit</a></li>
+      <li><a href="#compare">The comparison that decides it</a></li>
+      <li><a href="#worked">Six worked positions</a></li>
+      <li><a href="#nd">"ND" is not "&lt;LOQ"</a></li>
+      <li><a href="#toohigh">When the LOQ is too high</a></li>
+      <li><a href="#faq">Questions that come up</a></li>
+    </ol>
+  </div>
+
+  <h2 id="terms">LOD, LOQ and the limit</h2>
+  <table>
+    <thead><tr><th>Term</th><th>Meaning</th><th>The question it answers</th></tr></thead>
+    <tbody>
+      <tr><td>LOD (limit of detection)</td><td>The lowest level the method can tell apart from noise</td><td>Was anything there at all?</td></tr>
+      <tr><td>LOQ (limit of quantification)</td><td>The lowest level the method can measure with acceptable accuracy</td><td>Can this method measure at our limit?</td></tr>
+      <tr><td>Specification limit</td><td>The maximum or minimum in the specification version or customer specification</td><td>What value must the result meet?</td></tr>
+    </tbody>
+  </table>
+  <p>The error is to read "&lt;LOQ" as "none present". A result below the limit of quantification means the true value is somewhere below that level, and the certificate does not say where. If the LOQ sits above the specification limit, everything the certificate can say is consistent with a result that fails.</p>
+
+  <h2 id="compare">The comparison that decides it</h2>
+  <p>For a maximum limit, a result below the LOQ supports release only when the LOQ itself is below the limit. The reasoning is narrow and worth stating: the true value is at most the LOQ, so if the LOQ is below the limit, the true value is below the limit too. If the LOQ is at or above the limit, the true value might be higher than the limit, and the certificate cannot rule that out.</p>
+  <p>For a minimum limit the logic runs the other way. A result below an LOQ that is at or below the minimum fails the minimum, because even the best case does not reach it. An LOQ above the minimum only says the true value could be on either side, which is a hold.</p>
+
+  <h2 id="worked">Six worked positions</h2>
+  <table>
+    <thead><tr><th>Specification limit</th><th>Result</th><th>LOQ</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td class="n">max 0.05</td><td class="n">&lt; 0.01</td><td class="n">0.01</td><td>Pass: the LOQ is below the limit, so the true value is below it</td></tr>
+      <tr><td class="n">max 0.05</td><td class="n">&lt; 0.10</td><td class="n">0.10</td><td>Hold: the result cannot show the lot meets 0.05</td></tr>
+      <tr><td class="n">max 0.05</td><td class="n">0.04</td><td class="n">0.01</td><td>Pass: a measured value inside the limit</td></tr>
+      <tr><td class="n">max 0.05</td><td class="n">0.06</td><td class="n">0.01</td><td>Fail: a measured value above the limit</td></tr>
+      <tr><td class="n">customer max 0.02</td><td class="n">&lt; 0.01</td><td class="n">0.01</td><td>Pass for that customer: the LOQ is below the customer limit</td></tr>
+      <tr><td class="n">customer max 0.02</td><td class="n">&lt; 0.05</td><td class="n">0.05</td><td>Hold for that customer, even though the general limit is met</td></tr>
+    </tbody>
+  </table>
+  <p>Note the last two rows: the same certificate can support a release for one limit and not for a tighter one. That is why the LOQ belongs in the lot record next to the result, not only on the certificate.</p>
+
+  <h2 id="nd">"ND" is not "&lt;LOQ"</h2>
+  <p>"Not detected" usually means below the limit of detection. "&lt;LOQ" means something may be present but below the level the method can quantify. The two statements support different conclusions, and a certificate that uses one when it means the other is a document defect worth sending back.</p>
+  <p>For a quantitative parameter, "ND" without a stated LOQ is treated the same as "&lt;LOQ" without one: held. There is no number to compare and no sensitivity to check, so the certificate cannot show the lot meets the limit. A qualitative parameter — Salmonella absent in 25 g, for example — is a different case, because the specification asks for absence, not for a measured level.</p>
+
+  <h2 id="toohigh">When the LOQ is too high</h2>
+  <div class="steps">
+    <div class="step-item"><div class="num">1</div><div><h3>Hold the lot for that parameter</h3><p>Do not enter zero, do not treat the bound as a measurement, and do not average it with other results unless your procedure defines that calculation and the customer has agreed it.</p></div></div>
+    <div class="step-item"><div class="num">2</div><div><h3>Check the method, not the product</h3><p>A different method, or the same method at a laboratory with a lower LOQ, may quantify low enough to decide. Record the method and the LOQ either way.</p></div></div>
+    <div class="step-item"><div class="num">3</div><div><h3>Decide the re-test explicitly</h3><p>The approver decides between a re-test, a documented concession and a rejection. Each is a disposition entry with a name, a date and a reason, not a note in an email thread.</p></div></div>
+    <div class="step-item"><div class="num">4</div><div><h3>Fix the specification if it is the problem</h3><p>If a specification version sets a limit below what routine methods can quantify, that is a specification problem to resolve with quality and the customer. Working around it lot by lot produces a folder of inconclusive certificates.</p></div></div>
+  </div>
+
+  <p>CoaDesk treats a result below the LOQ as a reported value that still has to be compared with the limit. The rule (R4) passes it only when the stated LOQ is below the limit; at or above the limit it holds the lot and says which numbers were compared. Where the LOQ is missing, the result is held rather than assumed, and the verdict names the missing value.</p>
+
+  <h2 id="faq">Questions that come up</h2>
+  <div class="faq">
+    <details open><summary>Can we record &lt;LOQ as zero for trending?</summary>
+      <p>Only if your procedure defines that convention and every reader of the trend knows it. For a disposition, never: keep the reported form, such as &lt; 0.01 mg/kg, with the method and the LOQ in the record.</p></details>
+    <details><summary>The customer limit is below our laboratory's LOQ. What are the options?</summary>
+      <p>Use a method or a laboratory with a lower LOQ, agree a reporting convention with the customer and write it into the customer specification, or revise the limit through a new version. Shipping on an inconclusive result and hoping receiving does not check is the option that produces rejections.</p></details>
+    <details><summary>Does a lower LOQ always mean a better result?</summary>
+      <p>It means a more sensitive measurement, which is not the same as a lower true level. The value of the lower LOQ is that it can show the lot is below a tight limit; the number itself still has to be compared with that limit.</p></details>
+    <details><summary>Is a result below LOQ out of specification?</summary>
+      <p>It is not a measurement, so it is neither in nor out on its own. It is inside when the LOQ is below the limit, and undecided when the LOQ is at or above it. The disposition for undecided is hold.</p></details>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="how-to-read-a-coa-7-checks.html">How to read a COA in 7 checks</a></li>
+      <li><a href="customer-specific-specification-limits.html">Customer-specific specification limits</a></li>
+      <li><a href="why-your-coa-gets-rejected.html">Why your COA gets rejected</a></li>
+    </ul>
+  </div>
+
+  <div class="cta-card">
+    <h2>See the rule applied to a sample result</h2>
+    <p>Lead reported at &lt; 0.05 mg/kg against a 2.0 mg/kg limit passes because the LOQ is below the limit. The verdict prints the reason and the rule code.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../app.html">Open the workspace</a>
+      <a class="btn" href="../methodology.html">Rules R1–R10</a>
+    </div>
+  </div>
+
+  <p class="doc-foot">CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice. <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../methodology.html">Rules R1–R10</a></p>
+</main>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="../index.html">CoaDesk</a>
+      <a href="../app.html">Workspace</a>
+      <a href="../tools/coa-precheck.html">COA pre-check</a>
+      <a href="../methodology.html">Rules</a>
+      <a href="index.html">Guides</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+    <p>CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>

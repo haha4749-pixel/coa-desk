@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COA vs Specification: What Each Document Proves — CoaDesk Guides</title>
+<meta name="description" content="A certificate of analysis reports results for one lot. A specification sets the limits those results are judged against. How to keep the two separate at release, with the four checks that catch a wrong release.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/guides/coa-vs-specification.html">
+<meta property="og:title" content="COA vs Specification: What Each Document Proves">
+<meta property="og:description" content="A certificate reports one lot. A specification sets the rule. Where mixing the two turns into a wrong release.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/guides/coa-vs-specification.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/guides.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"COA vs Specification: What Each Document Proves","description":"A certificate of analysis reports results for one lot. A specification sets the limits those results are judged against. How to keep the two separate at release.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"CoaDesk"},"publisher":{"@type":"Organization","name":"CoaDesk"},"mainEntityOfPage":"https://haha4749-pixel.github.io/coa-desk/guides/coa-vs-specification.html"}
+</script>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="../index.html#how" class="hide-sm">How it works</a>
+      <a href="../index.html#pricing" class="hide-sm">Pricing</a>
+      <a href="index.html">Guides</a>
+      <a href="../tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main class="site-wrap doc-wrap doc">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">CoaDesk</a><span class="sep">/</span><a href="index.html">Guides</a><span class="sep">/</span><span>COA vs specification</span></nav>
+
+  <div class="guide-head">
+    <div class="eyebrow">Guide 01 · Documents</div>
+    <h1>COA vs Specification: What Each Document Proves</h1>
+    <p class="guide-lead">A certificate of analysis and a specification are filed together, quoted in the same email and confused in the same sentence. They answer different questions, and a release that treats them as one document is where the expensive mistakes start.</p>
+    <div class="guide-meta"><span>Updated 17 December 2026</span><span>6 min read</span><span>Record-keeping guidance, not legal advice</span></div>
+  </div>
+
+  <div class="callout"><b>Decision support, not legal advice.</b> This guide describes how release records are kept. Confirm the requirements that apply to your product and market with your quality function or regulatory adviser.</div>
+
+  <div class="toc">
+    <div class="eyebrow">In this guide</div>
+    <ol>
+      <li><a href="#two">Two documents, two jobs</a></li>
+      <li><a href="#mix">Three ways the two get mixed up</a></li>
+      <li><a href="#checks">Four checks before you sign</a></li>
+      <li><a href="#record">What the record has to hold</a></li>
+      <li><a href="#faq">Questions that come up</a></li>
+    </ol>
+  </div>
+
+  <h2 id="two">Two documents, two jobs</h2>
+  <p>A <b>specification</b> is the rule. It names the product, lists each test parameter, states the limit or range with its unit, and usually names the method. It carries a version and an effective date. A customer specification adds or tightens limits for one buyer on top of your own.</p>
+  <p>A <b>certificate of analysis</b> is the evidence for one lot. It reports the result for each parameter for that lot, the method used, the date of analysis, and the person who approved the document. A certificate does not set limits. It is judged against them.</p>
+
+  <table>
+    <thead><tr><th>Question</th><th>Specification</th><th>COA</th></tr></thead>
+    <tbody>
+      <tr><td>What does it describe?</td><td>The product in general</td><td>One identified lot</td></tr>
+      <tr><td>What does it contain?</td><td>Parameters, limits, units, methods, version, effective date</td><td>Lot number, results, methods, analysis date, approver</td></tr>
+      <tr><td>When does it change?</td><td>When a new version is approved</td><td>Every lot</td></tr>
+      <tr><td>Who signs it?</td><td>The approver named in document control</td><td>The lab or QA approver for that lot</td></tr>
+      <tr><td>What decision uses it?</td><td>Sets the rule for release, hold or reject</td><td>Supplies the values the rule is applied to</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="mix">Three ways the two get mixed up</h2>
+  <p><b>1. The certificate prints limits, so it is treated as the specification.</b> A supplier can print their own limits next to each result. Those limits are not your limits, and they are not necessarily the customer's. A lot can sit comfortably inside the supplier's printed limit and be outside the limit the buyer will apply at receiving.</p>
+  <p><b>2. The certificate looks like last month's certificate.</b> Same layout, same parameters, similar values. The limit behind it changed in November and nobody opened the new version. The comparison that matters is against the version in force for that lot, not against the last document in the folder.</p>
+  <p><b>3. The release is decided on the template.</b> Some certificate templates have a PASS column filled in by the supplier, or a "Conforms" line for every parameter. A conclusion is not a result. If the certificate carries no number and unit, the receiving site cannot apply its own limit to anything.</p>
+
+  <div class="example">
+    <div class="label">Same result, two documents</div>
+    <p>Total plate count is 120,000 CFU/g. The supplier's printed limit is 500,000 CFU/g, so the certificate shows PASS. The customer's specification version for this shipment says 100,000 CFU/g.</p>
+    <p>Against the customer specification the result is a FAIL. Against the supplier's printed limit it is a pass. Both statements are true, and only one of them decides whether this lot ships to this customer.</p>
+  </div>
+
+  <h2 id="checks">Four checks before you sign</h2>
+  <div class="steps">
+    <div class="step-item"><div class="num">1</div><div><h3>Which specification version governs this lot?</h3><p>Normally the version in force on the manufacture date, unless a contract says otherwise. Write the rule into your procedure so each approver does not decide it alone.</p></div></div>
+    <div class="step-item"><div class="num">2</div><div><h3>Is there a customer specification for this shipment?</h3><p>If yes, compare against the tighter of the two limits for each parameter. A release against your own specification only is not a release against the customer's.</p></div></div>
+    <div class="step-item"><div class="num">3</div><div><h3>Does every parameter on the specification have a reported result?</h3><p>A blank line, a "pending" or a "to follow" is not a pass. It is an unknown, and an unknown holds the lot until the result arrives or the specification is changed through your change process.</p></div></div>
+    <div class="step-item"><div class="num">4</div><div><h3>Was the result compared at the precision the limit is written to?</h3><p>A limit written as 10.0 % is compared at one decimal, rounding half up: 10.04 % is 10.0 % and inside the limit, 10.05 % is 10.1 % and outside it. Truncating 10.06 % to 10.0 % is not a comparison, it is a decision to pass.</p></div></div>
+  </div>
+  <p>If any answer is missing, the disposition is hold. Hold is a normal state: it says the record is incomplete, and it keeps the approver from signing against a rule nobody checked.</p>
+
+  <h2 id="record">What the record has to hold</h2>
+  <p>For each lot: the specification version used, the customer specification version if one applied, the results as reported, any parameter without a result, the disposition with its reason, and the approver with the date. Five fields, one row per lot. When a customer asks six months later why a lot was released, that row is the answer.</p>
+  <p>CoaDesk keeps the specification and the lot record apart but linked. Limits belong to a version; the lot points at the version it was judged against; the judgement and the printed documents name that version. A change to a limit creates a new version rather than editing the one a lot was judged against, so an older decision stays readable after the rule moves.</p>
+
+  <h2 id="faq">Questions that come up</h2>
+  <div class="faq">
+    <details open><summary>Can a COA replace the specification if it lists limits?</summary>
+      <p>No. A certificate that prints limits is still a report for one lot, and those limits may be the supplier's own or an older version of yours. Record which specification version the results were checked against; without that, the certificate cannot be tied to the rule that governed the release.</p></details>
+    <details><summary>What do I do with a parameter that is on the specification but not on the certificate?</summary>
+      <p>Hold the lot until the result is reported, or until the approver records a documented decision under your procedure. Do not release on the remaining parameters unless the procedure allows that in writing, and do not enter a zero or a "pass" in place of the missing result.</p></details>
+    <details><summary>The certificate uses a different unit from my specification. Is that a hold?</summary>
+      <p>Not automatically, if the unit can be converted. Convert it, print the conversion and the factor beside the result, and compare in the specification's unit. Units that cannot be related — a mass unit against a count — stop the comparison and hold the lot.</p></details>
+    <details><summary>Who signs the release: the lab or the approver?</summary>
+      <p>Both names belong in the record, and they are usually different people. The lab signs the certificate. Your approver signs the disposition, which is the decision to release, hold or reject against a named specification version.</p></details>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="how-to-read-a-coa-7-checks.html">How to read a COA in 7 checks</a></li>
+      <li><a href="which-spec-version-was-this-tested-against.html">Which specification version was this lot judged against?</a></li>
+      <li><a href="customer-specific-specification-limits.html">Customer-specific specification limits</a></li>
+    </ul>
+  </div>
+
+  <div class="cta-card">
+    <h2>Try the decision on a sample lot</h2>
+    <p>One lot, two customers, two different answers. The workspace runs in the browser and nothing is uploaded.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../app.html">Open the workspace</a>
+      <a class="btn" href="../tools/coa-precheck.html">Check a certificate first</a>
+    </div>
+  </div>
+
+  <p class="doc-foot">CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice. <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../methodology.html">Rules R1–R10</a></p>
+</main>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="../index.html">CoaDesk</a>
+      <a href="../app.html">Workspace</a>
+      <a href="../tools/coa-precheck.html">COA pre-check</a>
+      <a href="../methodology.html">Rules</a>
+      <a href="index.html">Guides</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+    <p>CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>

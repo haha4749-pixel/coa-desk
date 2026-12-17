@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier COA Review Log: Fields and Habits — CoaDesk Guides</title>
+<meta name="description" content="What to put in a supplier COA review log: lot, specification version, customer spec, completeness, out-of-specification handling, disposition and approver — with a field table and the habits that keep it honest.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/guides/supplier-coa-review-log.html">
+<meta property="og:title" content="Supplier COA Review Log: Fields and Habits">
+<meta property="og:description" content="A field set short enough to complete and complete enough to reconstruct the decision.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/guides/supplier-coa-review-log.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/guides.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Supplier COA Review Log: Fields and Habits","description":"The fields a COA review log needs, and the habits that keep it credible.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"CoaDesk"},"publisher":{"@type":"Organization","name":"CoaDesk"},"mainEntityOfPage":"https://haha4749-pixel.github.io/coa-desk/guides/supplier-coa-review-log.html"}
+</script>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="../index.html#how" class="hide-sm">How it works</a>
+      <a href="../index.html#pricing" class="hide-sm">Pricing</a>
+      <a href="index.html">Guides</a>
+      <a href="../tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
+      <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main class="site-wrap doc-wrap doc">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">CoaDesk</a><span class="sep">/</span><a href="index.html">Guides</a><span class="sep">/</span><span>Review log</span></nav>
+
+  <div class="guide-head">
+    <div class="eyebrow">Guide 11 · Review records</div>
+    <h1>Supplier COA Review Log: Fields and Habits</h1>
+    <p class="guide-lead">Filing a supplier certificate is not the same as reviewing it. The review log is where you record that a named person checked this lot against the current specification version and the customer's limits, and decided to release, hold or reject it. When someone asks why a lot shipped, the log answers in one line.</p>
+    <div class="guide-meta"><span>Updated 17 December 2026</span><span>7 min read</span><span>Record-keeping guidance, not legal advice</span></div>
+  </div>
+
+  <div class="callout"><b>Decision support, not legal advice.</b> Retention periods and who may approve a disposition belong in your procedure. This guide covers the fields and the habits.</div>
+
+  <div class="toc">
+    <div class="eyebrow">In this guide</div>
+    <ol>
+      <li><a href="#fields">Fields that earn their place</a></li>
+      <li><a href="#habits">Habits that keep the log honest</a></li>
+      <li><a href="#format">Spreadsheet or software</a></li>
+      <li><a href="#example">A filled row</a></li>
+      <li><a href="#faq">Questions that come up</a></li>
+    </ol>
+  </div>
+
+  <h2 id="fields">Fields that earn their place</h2>
+  <p>Keep the log short enough that people complete it, and complete enough that a stranger can reconstruct the decision. The list below is a starting point. Trim it to your procedure, but do not trim the disposition, the approver or the specification version: those three are the audit trail.</p>
+  <table>
+    <thead><tr><th>Field</th><th>Entry style</th><th>Why it is there</th></tr></thead>
+    <tbody>
+      <tr><td>Date received and reviewed</td><td>2026-12-17</td><td>Shows the review happened before the lot was used</td></tr>
+      <tr><td>Supplier and product</td><td>Supplier name, product name and code</td><td>Ties the certificate to the approved supplier and the product</td></tr>
+      <tr><td>Lot number</td><td>As printed on the certificate and the label</td><td>Identity; a mismatch is a hold</td></tr>
+      <tr><td>Specification version</td><td>Version, effective date</td><td>Limits change; the version proves which one applied</td></tr>
+      <tr><td>Customer specification</td><td>Customer and version, if one applies</td><td>The release may be different per customer</td></tr>
+      <tr><td>Completeness check</td><td>All parameters reported; method and LOQ present</td><td>An unreported parameter holds the lot</td></tr>
+      <tr><td>Result summary</td><td>Each result as reported, or the exceptions only</td><td>Enough for someone else to check the decision</td></tr>
+      <tr><td>Out-of-specification handling</td><td>Parameter, result, re-test reason, approver</td><td>Both results stay visible</td></tr>
+      <tr><td>Disposition</td><td>Release, hold or reject, with the reason</td><td>The decision itself</td></tr>
+      <tr><td>Approver and date</td><td>Name, role, date</td><td>Accountability for the decision</td></tr>
+      <tr><td>Follow-up</td><td>Corrected certificate requested, rejection notice sent</td><td>Closes the loop with the supplier</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="habits">Habits that keep the log honest</h2>
+  <p><b>Log the hold when it happens.</b> A log that only shows releases is not credible, because real receiving work has holds in it. Writing the hold after the corrected certificate arrives removes the part of the story that shows the review was working.</p>
+  <p><b>Never edit a disposition silently.</b> Add a new entry that supersedes the old one, with the reason and the approver. If the two disagree, the later entry explains why; a quietly changed cell explains nothing.</p>
+  <p><b>Keep both results after a re-test.</b> The original out-of-specification value, the re-test value, the reason the re-test was run and who approved it. Replacing the first value with the second is the smallest edit with the largest effect.</p>
+  <p><b>Compare as reported.</b> Result and limit at the limit's precision, no truncation. If a value sits at the boundary, the log should show the number, not only the word "pass".</p>
+  <p><b>Name the person, not the department.</b> "QA" is not an approver. A role plus a name plus a date is.</p>
+
+  <h2 id="format">Spreadsheet or software</h2>
+  <p>The fields matter more than the format. A spreadsheet with locked disposition columns and named approvers beats a system nobody completes. Move on when two things start to hurt: version control, because a limit change edits the rule earlier rows were judged against, and customer limits, because a second lookup per row is where the sheet stops being filled in.</p>
+  <p>CoaDesk keeps the log next to the lot record: the judgement against a chosen specification version, the disposition with approver and reason, and an append-only audit trail of what was recorded and when. The log exports as CSV, and the whole workspace exports as one JSON file. It does not detect a disposition edited in an external file, so the record is only as good as the workspace you keep.</p>
+
+  <h2 id="example">A filled row</h2>
+  <div class="example">
+    <div class="label">Lot 26-1211-A · ground cumin · Anatolia Spice Trading</div>
+    <p><b>Received</b> 2026-12-11. <b>Reviewed</b> 2026-12-12 by J. Park.</p>
+    <p><b>Specification</b> Nordfood AB spec v3, effective 2026-11-30. <b>Customer</b> Nordfood AB (same version).</p>
+    <p><b>Completeness</b> TPC, moisture, Salmonella and lead reported with methods. Aflatoxin B1 and pesticide residues absent from the certificate.</p>
+    <p><b>Result</b> TPC 120,000 CFU/g against a customer maximum of 100,000 → FAIL. Aflatoxin B1 and pesticides NOT REPORTED.</p>
+    <p><b>Disposition</b> HOLD. Reason: one parameter outside the customer limit, two results not supplied. <b>Follow-up</b> supplier asked for a re-test of the retained sample and a reissued certificate.</p>
+  </div>
+
+  <h2 id="faq">Questions that come up</h2>
+  <div class="faq">
+    <details open><summary>Who should be the approver in the log?</summary>
+      <p>The person your procedure authorises to release, hold or reject a lot, named rather than named by department. If the reviewer and the approver are different people, record both.</p></details>
+    <details><summary>A corrected certificate arrived after a hold. New entry or edit?</summary>
+      <p>New entry. The hold, the reason, the corrected certificate and the final disposition are four facts, and the log should show them in that order.</p></details>
+    <details><summary>How do we log a lot released to one customer and held for another?</summary>
+      <p>One lot record, with the disposition stated against each customer specification that applies. "Release" without the customer version is ambiguous, and the next person will guess.</p></details>
+    <details><summary>Do we need to log every lot if the supplier is approved?</summary>
+      <p>Approval covers the supplier, not the lot. Each lot still gets a review and a disposition, even when the review is quick. That is the difference between a supplier file and a lot file.</p></details>
+  </div>
+
+  <div class="related">
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="why-your-coa-gets-rejected.html">Why your COA gets rejected</a></li>
+      <li><a href="fda-coa-21-cfr-111-75.html">What 21 CFR 111.75 requires</a></li>
+      <li><a href="how-to-read-a-coa-7-checks.html">How to read a COA in 7 checks</a></li>
+    </ul>
+  </div>
+
+  <div class="cta-card">
+    <h2>See the log after a signed hold</h2>
+    <p>The sample workspace signs a hold on lot 26-1211-A and writes it to the audit log with the approver, the date and the reason.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../app.html">Open the workspace</a>
+      <a class="btn" href="../tools/coa-precheck.html">Check a certificate first</a>
+    </div>
+  </div>
+
+  <p class="doc-foot">CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice. <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../methodology.html">Rules R1–R10</a></p>
+</main>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="../index.html">CoaDesk</a>
+      <a href="../app.html">Workspace</a>
+      <a href="../tools/coa-precheck.html">COA pre-check</a>
+      <a href="../methodology.html">Rules</a>
+      <a href="index.html">Guides</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </div>
+    <p>CoaDesk compares recorded test results with the specification you entered. It is not a laboratory, not a certification body and not regulatory advice.</p>
+  </div>
+</footer>
+
+</body>
+</html>

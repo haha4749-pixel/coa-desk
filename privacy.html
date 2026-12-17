@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — CoaDesk</title>
+<meta name="description" content="CoaDesk runs in your browser: no account, no upload, no analytics, no cookies. What is stored, where, and how to remove it.">
+<link rel="canonical" href="https://haha4749-pixel.github.io/coa-desk/privacy.html">
+<meta property="og:url" content="https://haha4749-pixel.github.io/coa-desk/privacy.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .prose { max-width: 46em; }
+  .prose h2 { margin-top: 26px; font-size: 1.08rem; }
+  .prose p, .prose li { font-size: .92rem; color: var(--ink-2); }
+  .prose ul { padding-left: 20px; }
+</style>
+</head>
+<body class="site">
+
+<header class="sitebar">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="brand-mark">CD</span> CoaDesk</a>
+    <nav>
+      <a href="index.html" class="hide-sm">Home</a>
+      <a href="app.html">Workspace</a>
+      <a class="btn btn-sm btn-primary" href="app.html">Open workspace</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band tight" style="padding-top:34px">
+  <div class="site-wrap prose">
+    <div class="eyebrow">Privacy</div>
+    <h1 style="font-size:1.6rem">Your specifications stay in your browser</h1>
+    <p class="sec-sub">This is the short version, because there is not much to say: the workspace has no server, no account and no analytics.</p>
+
+    <h2>What is stored, and where</h2>
+    <p>Products, specification versions, customer limits, lots, test results, dispositions and the audit log are written to an IndexedDB database called <span class="mono">coadesk</span> inside the browser you are using. They are readable by this site in that browser and are not transmitted anywhere.</p>
+    <p>The only outbound request the workspace makes is for its own files (the page and its scripts) when you load it. There is no analytics script, no font service, no tag manager and no cookie.</p>
+
+    <h2>Backups are yours</h2>
+    <p>"Back up (JSON)" writes one file to your machine containing everything in the workspace. Treat it as you would a specification folder: it holds customer limits and lot results. "Restore from backup" replaces the workspace with the file's contents.</p>
+
+    <h2>Removing data</h2>
+    <ul>
+      <li><b>Settings → Clear this workspace</b> removes every record from the database.</li>
+      <li>Clearing site data for this site in your browser removes the database as well.</li>
+      <li>Either action is immediate and cannot be undone. Export a backup first if the records matter.</li>
+    </ul>
+
+    <h2>The free pre-check</h2>
+    <p>The COA pre-check runs on the text you paste, in the page. The text is not stored and not sent anywhere; closing the tab discards it.</p>
+
+    <h2>If you write to us</h2>
+    <p>Support is <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a>, operated by Lee Jiyoung, Republic of Korea. An e-mail you send contains what you write in it. It is used to answer the question and nothing else, and it is not added to a mailing list.</p>
+
+    <h2>What this does not cover</h2>
+    <p>A future version with multi-user sync or a hosted account would store data on a server, and this page would have to say where. This build does not have that, and the product page lists it as not built rather than planned in detail.</p>
+
+    <p class="small muted" style="margin-top:26px">Last updated 17 December 2026. CoaDesk name and domain subject to change before launch.</p>
+  </div>
+</section>
+
+<footer class="sitefoot">
+  <div class="site-wrap">
+    <div class="links">
+      <a href="index.html">CoaDesk</a>
+      <a href="app.html">Workspace</a>
+      <a href="methodology.html">Rules</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>This tool compares recorded test results with the specification you entered. It is not a laboratory, a certification body or regulatory advice.</p>
+  </div>
+</footer>
+
+</main>
+</body>
+</html>

@@ -22,7 +22,7 @@ is no AI model in the product.
 | `tools/coa-precheck.html` | Free COA pre-check: the six items a receiving site needs, checked in the page |
 | `guides/` | Twelve written guides on COAs and lot release |
 | `methodology.html` | Rules R1–R10, rounding, LOQ and unit conventions |
-| `privacy.html`, `terms.html` | Data handling and plain terms |
+| `privacy.html`, `terms.html`, `refund.html` | Data handling, plain terms and the refund policy |
 
 ## Status
 

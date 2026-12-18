@@ -45,7 +45,20 @@
     sample: { products: Infinity, lots: Infinity, label: 'Sample workspace' }
   };
 
-  function limits() { return PLAN_LIMITS[(state.settings && state.settings.plan) || 'free'] || PLAN_LIMITS.free; }
+  /* Paid-launch gate (assets/js/license.js). With PAID_LAUNCH_ENABLED = false this returns the preview plan exactly as before. */
+  var L = window.CoaLicense;
+  function currentPlan() { return L ? L.effectivePlan(state.settings || {}) : ((state.settings && state.settings.plan) || 'free'); }
+  function limits() { return PLAN_LIMITS[currentPlan()] || PLAN_LIMITS.free; }
+  function paidLaunch() { return !!(L && L.enabled()); }
+  function upgradeModal(what) {
+    var l = limits();
+    var body = '<p>The Free plan keeps ' + l.products + ' products and ' + l.lots + ' lots. You have reached the ' + esc(what) + ' limit.</p>' +
+      '<p class="small muted">' + esc(L.CONFIG.PRO_LABEL) + ' (' + esc(L.CONFIG.PRO_PRICE) + ') raises it to ' + PLAN_LIMITS.solo.products + ' products and ' + PLAN_LIMITS.solo.lots + ' lots. ' +
+      'Nothing you have recorded is deleted or locked. Already bought? Enter your licence key in Settings.</p>';
+    var foot = (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">Get ' + esc(L.CONFIG.PRO_LABEL) + '</a>' : '') +
+      '<button class="btn" data-act="go-settings-licence">Enter licence key</button>';
+    openModal('Free plan limit reached', body, foot);
+  }
 
   /* ------------------------------------------------------------------ boot */
 
@@ -285,7 +298,7 @@
     var l = limits();
     var el = $('#plan-chip');
     el.textContent = l.label;
-    el.className = 'plan-chip' + (state.settings.plan === 'free' ? ' free' : '');
+    el.className = 'plan-chip' + (currentPlan() === 'free' ? ' free' : '');
     $('#ws-name').textContent = state.settings.company || 'Untitled workspace';
   }
 
@@ -754,6 +767,19 @@
 
   /* -------------------------------------------------------------- settings */
 
+  function licenceBlock() {
+    var key = state.settings.licenseKey;
+    var on = L.isValid(key);
+    return '<div class="field" id="licence-block"><span>Plan: <b>' + esc(limits().label) + '</b></span>' +
+      (on
+        ? '<p class="small muted">Licensed on this device (key ' + esc(L.mask(key)) + ').</p><button class="btn btn-sm" data-act="remove-licence">Remove licence</button>'
+        : '<p class="small muted">Free keeps ' + PLAN_LIMITS.free.products + ' products and ' + PLAN_LIMITS.free.lots + ' lots. Bought ' + esc(L.CONFIG.PRO_LABEL) + '? Paste the licence key from your purchase.</p>' +
+          '<div class="row tight"><input type="text" id="licence-key" placeholder="' + L.PREFIX + '-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="max-width:240px">' +
+          '<button class="btn btn-sm" data-act="activate-licence">Activate</button></div>' +
+          (L.showBuyButton() ? '<p><a class="btn btn-sm btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">Get ' + esc(L.CONFIG.PRO_LABEL) + '</a></p>' : '')) +
+      '</div>';
+  }
+
   function renderSettings() {
     var l = limits();
     var counts = {
@@ -764,10 +790,10 @@
       '<div class="grid-2"><div class="card"><div class="card-head"><h2>Workspace</h2></div><div class="card-body">' +
       '<label class="field"><span>Company name (printed on COA and notices)</span><input type="text" id="set-company" value="' + esc(state.settings.company || '') + '"></label>' +
       '<label class="field"><span>Default approver</span><input type="text" id="set-approver" value="' + esc(state.settings.approver || '') + '"></label>' +
-      '<label class="field"><span>Plan (preview only — this build does not check a licence)</span><select id="set-plan">' +
+      (paidLaunch() ? licenceBlock() : '<label class="field"><span>Plan (preview only — this build does not check a licence)</span><select id="set-plan">' +
       ['sample', 'free', 'lite', 'solo', 'plant', 'lab'].map(function (k) {
         return '<option value="' + k + '"' + (state.settings.plan === k ? ' selected' : '') + '>' + esc(PLAN_LIMITS[k].label) + '</option>';
-      }).join('') + '</select><span class="field-hint">Sample and paid plans are unlimited here; Free stops at 2 products and 5 lots. No payment is taken in this build.</span></label>' +
+      }).join('') + '</select><span class="field-hint">Sample and paid plans are unlimited here; Free stops at 2 products and 5 lots. No payment is taken in this build.</span></label>') +
       '<button class="btn btn-primary" data-act="save-settings">Save</button>' +
       '</div></div>' +
       '<div class="card"><div class="card-head"><h2>Local data</h2></div><div class="card-body">' +
@@ -1056,11 +1082,29 @@
           loadSample(); break;
         case 'new-product':
           newProductModal(); break;
+        case 'activate-licence':
+          (function () {
+            var input = $('#licence-key'); var key = input ? input.value : '';
+            if (!L.isValid(key)) { toast('That licence key is not valid. Copy it again from your purchase.', true); return; }
+            state.settings.licenseKey = L.normalize(key);
+            if (state.settings.plan !== 'sample') state.settings.plan = L.CONFIG.PRO_PLAN;
+            S.saveSettings(state.settings).then(function () { toast(L.CONFIG.PRO_LABEL + ' activated on this device'); render(); });
+          })();
+          break;
+        case 'remove-licence':
+          if (!window.confirm('Remove the licence from this device and go back to the Free limits?')) break;
+          delete state.settings.licenseKey;
+          if (state.settings.plan !== 'sample') state.settings.plan = L.CONFIG.FREE_PLAN;
+          S.saveSettings(state.settings).then(function () { toast('Licence removed — back on Free'); render(); });
+          break;
+        case 'go-settings-licence':
+          closeModal(); nav('settings');
+          break;
         case 'save-product':
           (function () {
             var name = $('#np-name').value.trim();
             if (!name) { toast('A product needs a name.', true); return; }
-            if (state.products.length >= limits().products) { toast('This plan allows ' + limits().products + ' products.', true); return; }
+            if (!L.canAdd(state.products.length, limits().products, null, true).allowed) { if (paidLaunch()) { upgradeModal('product'); } else { toast('This plan allows ' + limits().products + ' products.', true); } return; }
             var p = { id: S.newId('p'), code: $('#np-code').value.trim(), name: name, category: $('#np-cat').value.trim(), note: $('#np-note').value.trim(), createdAt: new Date().toISOString() };
             save('products', p).then(function () { return log('product.created', 'product', name, ''); })
               .then(function () { closeModal(); toast('Product added'); nav('product/' + p.id); });
@@ -1084,7 +1128,7 @@
             var lotNumber = $('#nl-lot').value.trim();
             var productId = $('#nl-product').value;
             if (!lotNumber) { toast('A lot number is required.', true); return; }
-            if (state.lots.length >= limits().lots) { toast('This plan allows ' + limits().lots + ' lots.', true); return; }
+            if (!L.canAdd(state.lots.length, limits().lots, null, true).allowed) { if (paidLaunch()) { upgradeModal('lot'); } else { toast('This plan allows ' + limits().lots + ' lots.', true); } return; }
             var l = {
               id: S.newId('l'), lotNumber: lotNumber, productId: productId,
               customerId: $('#nl-customer').value || null,
@@ -1177,7 +1221,7 @@
           (function () {
             state.settings.company = $('#set-company').value.trim();
             state.settings.approver = $('#set-approver').value.trim();
-            state.settings.plan = $('#set-plan').value;
+            if ($('#set-plan')) state.settings.plan = $('#set-plan').value;
             S.saveSettings(state.settings).then(function () { toast('Settings saved'); render(); });
           })();
           break;

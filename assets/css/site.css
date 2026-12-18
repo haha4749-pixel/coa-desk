@@ -112,3 +112,8 @@ p.sec-sub { color: var(--muted); max-width: 44em; margin-bottom: 22px; }
 .nextstep .ns-line { margin: 0 0 8px; font-size: .87rem; color: var(--ink-2); }
 .nextstep .ns-line b { color: var(--ink); }
 .nextstep .btn { margin-top: 4px; }
+
+/* plan call to action (launch notice, mailto — nothing is sent by the page) */
+.plan .plan-cta { margin-top: auto; padding-top: 14px; }
+.plan .plan-cta .btn { width: 100%; justify-content: center; text-align: center; }
+.notify-note { font-size: .8rem; color: var(--muted); margin-top: 8px; }

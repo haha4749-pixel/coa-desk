@@ -57,6 +57,9 @@
       <h2>Specification versions</h2>
       <p>A version is not edited once a lot has been judged against it. Changing a limit creates the next version with its own effective date; the previous versions stay. The default version for a lot is the one that was in force on its manufacture date. The lot screen shows the newer version and what the outcome would be under it, but the choice is yours and the record keeps the version that was used.</p>
 
+      <h2>Hold or reject</h2>
+      <p>Each parameter is PASS, FAIL, HOLD or NOT REPORTED, and the lot gets one of three dispositions. RELEASE needs every required parameter reported and inside its limit at the specification's precision. REJECT is recorded when every required parameter is reported, at least one of them is outside its limit, and no date or record error is flagged. HOLD covers everything else — a fail next to a missing result, a NOT REPORTED parameter, an impossible date, an LOQ that proves nothing — because the record is not complete enough to reject on, and a rejection built on half a certificate does not survive the supplier's reply. A hold is a decision to wait for the specific results the reason field names.</p>
+
       <h2>The signature</h2>
       <p>A disposition is only stored with an approver, a date, and — for a hold or a rejection — a reason. The tool will not record a release against a judgement that is a hold, a rejection, or a set of results with blanks in it. That is a deliberate dead end: re-test, get the missing results, or reject.</p>
 

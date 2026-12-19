@@ -63,7 +63,10 @@
       "faq.solo.q": "What would Solo add that Free does not?",
       "faq.solo.a": "Free keeps 2 products and 5 lots with every rule R1–R10, the COA and the rejection notice. Solo keeps 50 products and 500 lots for $49/month or $399/year once checkout opens, and adds customer-specific limits, the audit pack, review mode for received certificates, the audit log and JSON backup. Until checkout opens the workspace is free to use with your own data, and nothing in this build takes payment.",
       "faq.try.q": "Can I try it before deciding?",
-      "faq.try.a": "Yes. “Try the sample in one click” opens the sample workspace without limits, so you can open every lot, switch a lot between customer specifications and print the documents. When you are ready for your own records, press “Start my own, free” on the sample guide (or Settings → Clear this workspace). A licence bought later stays on this device when you load a sample or clear the workspace."
+      "faq.try.a": "Yes. “Try the sample in one click” opens the sample workspace without limits, so you can open every lot, switch a lot between customer specifications and print the documents. When you are ready for your own records, press “Start my own, free” on the sample guide (or Settings → Clear this workspace). A licence bought later stays on this device when you load a sample or clear the workspace.",
+      "landing.sib.h": "Other tools from the same maker",
+      "landing.sib.al": "AllergenLedger: allergen matrix, supplier evidence and label audit",
+      "landing.sib.cert": "CertLedger: supplier certificate expiry tracking and audit packs"
     },
     "es": {
       "fr.aria": "Recorrido por el ejemplo",
@@ -116,7 +119,10 @@
       "faq.solo.q": "¿Qué añadiría Solo que Free no tiene?",
       "faq.solo.a": "Free guarda 2 productos y 5 lotes con todas las reglas R1–R10, el COA y el aviso de rechazo. Solo guarda 50 productos y 500 lotes por 49 US$ al mes o 399 US$ al año cuando abra el pago, y añade límites por cliente, el paquete de auditoría, el modo de revisión para certificados recibidos, el registro de auditoría y la copia de seguridad JSON. Hasta que abra el pago, el espacio de trabajo es gratuito con sus propios datos, y nada en esta versión cobra.",
       "faq.try.q": "¿Puedo probarlo antes de decidir?",
-      "faq.try.a": "Sí. «Pruebe el ejemplo con un clic» abre el espacio de ejemplo sin límites, para que pueda abrir cada lote, cambiar un lote entre especificaciones de clientes e imprimir los documentos. Cuando esté listo para sus propios registros, pulse «Empezar el mío, gratis» en la guía del ejemplo (o Ajustes → Vaciar este espacio de trabajo). Una licencia comprada más tarde se mantiene en este dispositivo al cargar un ejemplo o vaciar el espacio de trabajo."
+      "faq.try.a": "Sí. «Pruebe el ejemplo con un clic» abre el espacio de ejemplo sin límites, para que pueda abrir cada lote, cambiar un lote entre especificaciones de clientes e imprimir los documentos. Cuando esté listo para sus propios registros, pulse «Empezar el mío, gratis» en la guía del ejemplo (o Ajustes → Vaciar este espacio de trabajo). Una licencia comprada más tarde se mantiene en este dispositivo al cargar un ejemplo o vaciar el espacio de trabajo.",
+      "landing.sib.h": "Otras herramientas del mismo creador",
+      "landing.sib.al": "AllergenLedger: matriz de alérgenos, evidencia de proveedores y auditoría de etiquetas",
+      "landing.sib.cert": "CertLedger: seguimiento de vencimientos de certificados de proveedores y paquetes de auditoría"
     },
     "fr": {
       "fr.aria": "Visite guidée de l’exemple",
@@ -169,7 +175,10 @@
       "faq.solo.q": "Qu’apporterait Solo que Free n’a pas ?",
       "faq.solo.a": "Free conserve 2 produits et 5 lots avec toutes les règles R1–R10, le COA et l’avis de refus. Solo conserve 50 produits et 500 lots pour 49 $ US par mois ou 399 $ US par an à l’ouverture du paiement, et ajoute les limites propres à chaque client, le dossier d’audit, le mode revue pour les certificats reçus, le journal d’audit et la sauvegarde JSON. Jusqu’à l’ouverture du paiement, l’espace de travail est gratuit avec vos propres données, et rien dans cette version ne prend de paiement.",
       "faq.try.q": "Puis-je l’essayer avant de décider ?",
-      "faq.try.a": "Oui. « Essayez l’exemple en un clic » ouvre l’espace d’exemple sans limites : vous pouvez ouvrir chaque lot, faire passer un lot d’une spécification client à l’autre et imprimer les documents. Quand vous êtes prêt pour vos propres dossiers, appuyez sur « Créer le mien, gratuitement » dans le guide de l’exemple (ou Réglages → Vider cet espace de travail). Une licence achetée plus tard reste sur cet appareil quand vous chargez un exemple ou videz l’espace de travail."
+      "faq.try.a": "Oui. « Essayez l’exemple en un clic » ouvre l’espace d’exemple sans limites : vous pouvez ouvrir chaque lot, faire passer un lot d’une spécification client à l’autre et imprimer les documents. Quand vous êtes prêt pour vos propres dossiers, appuyez sur « Créer le mien, gratuitement » dans le guide de l’exemple (ou Réglages → Vider cet espace de travail). Une licence achetée plus tard reste sur cet appareil quand vous chargez un exemple ou videz l’espace de travail.",
+      "landing.sib.h": "Autres outils du même éditeur",
+      "landing.sib.al": "AllergenLedger : matrice allergènes, preuves fournisseurs et contrôle d’étiquette",
+      "landing.sib.cert": "CertLedger : suivi des échéances des certificats fournisseurs et dossiers d’audit"
     }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

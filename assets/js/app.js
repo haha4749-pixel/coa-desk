@@ -126,6 +126,15 @@
       state.dispositions = rows[5];
       state.log = rows[6].sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
       state.ready = true;
+      /* index.html "Try the sample" links to app.html#/try-sample (or #/try-sample/<pack>): an empty workspace gets the
+         sample in one click. A workspace that already holds data is never replaced from a link. */
+      if (/^#\/try-sample/.test(location.hash || '')) {
+        var packId = (location.hash.match(/^#\/try-sample\/([a-z0-9-]+)/) || [])[1];
+        var isEmpty = !state.products.length && !state.lots.length && !state.specs.length;
+        if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#/dashboard');
+        else location.hash = '#/dashboard';
+        if (isEmpty) return loadSample(packId);
+      }
       render();
     }).catch(function (err) {
       $('#view').innerHTML = '<div class="banner err">Could not open the local database: ' + esc(err && err.message) + '</div>';
@@ -382,6 +391,7 @@
       '<span class="spacer"></span>' +
       '<button class="btn" data-act="new-lot">Record a lot</button>' +
       '<a class="btn btn-primary" href="#/review">Review a supplier COA</a></div>' +
+      firstRunCard() +
 
       '<div class="stat-row">' +
       '<div class="stat"><b>' + state.products.length + '</b><span>products</span></div>' +
@@ -403,6 +413,67 @@
       '<div class="rules" style="margin-top:16px">' + E.RULES.slice(0, 5).map(function (r) {
         return '<div class="cell"><b>' + r.code + '</b><span>' + esc(r.title) + '</span></div>';
       }).join('') + '</div>';
+  }
+
+  /*
+   * A loaded sample opens with this guide: the lot the rules held back, the same lot judged against another
+   * customer's specification, and what Free and Solo mean for a workspace this size.
+   * Text comes from CD.FirstRun (tested) and the real limits above. Nothing is tracked or sent.
+   */
+  function firstRunCard() {
+    var F = CD.FirstRun;
+    if (!F || !F.shouldShow(state.settings)) return '';
+    var lots = state.lots.map(function (lot) {
+      var st = lotStatus(lot);
+      var others = st.spec ? latestSpecsFor(lot.productId).filter(function (s) { return s.id !== st.spec.id; }).map(function (s) {
+        return { specId: s.id, specLabel: specLabel(s), disposition: judge(lot, s).disposition };
+      }) : [];
+      return {
+        id: lot.id, lotNumber: lot.lotNumber, productName: (productById(lot.productId) || {}).name || '',
+        disposition: st.disposition, specLabel: st.spec ? specLabel(st.spec) : '',
+        summary: st.judgement ? st.judgement.headline : '', others: others
+      };
+    });
+    var h = F.headline(lots);
+    var title = !h ? 'Every sample lot is already judged'
+      : h.releaseSpecId ? 'Lot ' + h.lotNumber + ' is held for one customer and released for another'
+      : 'Lot ' + h.lotNumber + ' is not releasable under its specification';
+    var lead = h ? esc(h.productName) + (h.summary ? ': ' + esc(h.summary) : '') + '. Where to look:' : 'Where to look:';
+    var stepsHtml = F.steps(h).map(function (st, i) {
+      return '<li><a href="' + esc(st.href) + '" data-first-run="' + esc(st.key) + '"><span class="fr-n">' + (i + 1) + '</span>' +
+        '<span><b>' + esc(st.title) + '</b><span class="small muted">' + esc(st.text) + '</span></span></a></li>';
+    }).join('');
+    var label = L ? L.CONFIG.PRO_LABEL : 'Solo';
+    var price = L ? L.CONFIG.PRO_PRICE : '';
+    var planHtml;
+    if (paidLaunch() && L.isValid(state.settings.licenseKey)) {
+      planHtml = '<h3>Your ' + esc(label) + ' licence</h3>' +
+        '<p class="small muted">' + esc(label) + ' is active on this device (key ' + esc(L.mask(state.settings.licenseKey)) + '). Loading a sample or clearing the workspace keeps the licence.</p>' +
+        '<div class="row tight"><button class="btn btn-primary" data-act="start-own">Start my own workspace</button></div>';
+    } else {
+      var fit = F.planFit({ products: state.products.length, lots: state.lots.length }, PLAN_LIMITS.free, PLAN_LIMITS.solo);
+      planHtml = '<h3>Free or ' + esc(label) + ', for your own records</h3>' +
+        '<ul class="fr-plan">' + F.planLines(fit, label, price, paidLaunch()).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+        (paidLaunch()
+          ? '<p class="small muted">The sample opens without limits so all of it fits. Clear it and your own workspace starts on Free.</p>' +
+            '<div class="row tight">' +
+            (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener" data-first-run="pro">Get ' + esc(label) + '</a>' : '') +
+            '<button class="btn" data-act="go-settings-licence">Enter licence key</button>' +
+            '<button class="btn" data-act="start-own">Start my own, free</button></div>' +
+            '<p class="small muted" style="margin-top:8px">14-day refund. The licence key is checked on this device, no account.</p>'
+          : '<p class="small muted">Paid plans are not on sale yet. Until checkout opens your own workspace is free to use; nothing in this build takes payment.</p>' +
+            '<div class="row tight"><a class="btn" href="index.html#pricing" data-first-run="pricing">Compare plans</a>' +
+            '<button class="btn btn-primary" data-act="start-own">Start my own, free</button></div>');
+    }
+    return '<section class="card first-run" id="first-run" aria-label="Sample walkthrough">' +
+      '<button class="btn btn-ghost btn-sm fr-close" data-act="hide-first-run" aria-label="Hide this guide">Hide</button>' +
+      '<div class="fr-grid"><div class="fr-main">' +
+      '<div class="eyebrow">Sample workspace · start here</div>' +
+      '<h2>' + esc(title) + '</h2>' +
+      '<p class="muted">' + lead + '</p>' +
+      '<ol class="fr-steps">' + stepsHtml + '</ol>' +
+      '</div><div class="fr-plan-col">' + planHtml + '</div></div>' +
+      '</section>';
   }
 
   function emptyDashboard() {
@@ -1317,6 +1388,11 @@
             toast('Log exported');
           })();
           break;
+        case 'hide-first-run':
+          state.settings.firstRunHidden = true;
+          S.saveSettings(state.settings).then(function () { render(); });
+          break;
+        case 'start-own': /* from the sample guide: same confirm and same licence handling as Clear this workspace */
         case 'clear-workspace':
           (function () {
             if (!window.confirm('Remove every product, specification, lot, result and signature from this browser? Export a backup first.')) return;
@@ -1327,7 +1403,7 @@
               state.settings.demoLoaded = false; delete state.settings.samplePack;
               if (paidLaunch() && state.settings.plan === 'sample') state.settings.plan = L.planAfterLicenceChange(state.settings, L.isValid(state.settings.licenseKey));
               return S.saveSettings(state.settings);
-            }).then(function () { toast('Workspace cleared'); nav('dashboard'); render(); });
+            }).then(function () { toast('Workspace cleared'); nav(act === 'start-own' ? 'products' : 'dashboard'); render(); });
           })();
           break;
         case 'print':
@@ -1459,7 +1535,7 @@
     var w = (packId && CD.SamplePacks && CD.SamplePacks.has(packId)) ? CD.SamplePacks.build(packId) : Sample.build();
     var deviceKey = keptLicenceKey();
     if (deviceKey) w.settings.licenseKey = deviceKey;
-    S.clearAll().then(function () {
+    return S.clearAll().then(function () {
       return Promise.all([
         S.putMany('products', w.products), S.putMany('specs', w.specs), S.putMany('customers', w.customers),
         S.putMany('lots', w.lots), S.putMany('dispositions', w.dispositions), S.putMany('log', w.log),

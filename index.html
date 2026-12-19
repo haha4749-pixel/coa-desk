@@ -16,15 +16,15 @@
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body class="site">
+<body class="site has-mobile-cta">
 
 <header class="sitebar">
   <div class="inner">
     <a class="brand" href="index.html"><span class="brand-mark">CD</span> CoaDesk</a>
     <nav>
       <a href="#how" class="hide-sm">How it works</a>
-      <a href="#pricing" class="hide-sm">Pricing</a>
-      <a href="guides/index.html">Guides</a>
+      <a href="#pricing">Pricing</a>
+      <a href="guides/index.html" class="hide-xs">Guides</a>
       <a href="tools/coa-precheck.html" class="hide-sm">Free pre-check</a>
       <a class="btn btn-sm btn-primary" href="app.html">Open workspace</a>
     </nav>
@@ -170,19 +170,20 @@
         <h3>Free</h3><div class="tagline">Try the decision</div>
         <div class="price">$0</div>
         <ul><li>2 products</li><li>5 lots</li><li>Sample workspace</li><li>Every rule R1–R10, the COA and the rejection notice</li></ul>
-        <div class="plan-cta"><a class="btn" href="app.html">Open the workspace</a></div>
+        <div class="plan-cta"><a class="btn" href="app.html">Start free — no account</a></div>
       </div>
       <div class="plan hi">
+        <span class="plan-badge">Recommended</span>
         <h3>Solo</h3><div class="tagline">One plant, one reviewer</div>
         <div class="price">$49<small>/mo</small></div>
-        <div class="small muted">or $399/year</div>
+        <div class="small muted">or $399/year <span class="save" data-monthly="49" data-yearly="399">save 32%</span></div>
         <ul><li>50 products, 500 lots/year</li><li>Customer-specific limits</li><li>COA, rejection notice, audit pack</li><li>Review mode for received certificates</li><li>Audit log, JSON backup</li></ul>
         <div class="plan-cta"><a class="btn btn-primary" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Solo&amp;body=Plan%3A%20Solo%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when Solo opens</a></div>
       </div>
       <div class="plan">
         <h3>Plant</h3><div class="tagline">Two lines or more</div>
         <div class="price">$149<small>/mo</small></div>
-        <div class="small muted">or $1,190/year</div>
+        <div class="small muted">or $1,190/year <span class="save" data-monthly="149" data-yearly="1190">save 33%</span></div>
         <ul><li>Unlimited products</li><li>Multiple lines</li><li>White-label COA <span class="small muted">(roadmap)</span></li><li>Specification version diff</li></ul>
         <div class="plan-cta"><a class="btn" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Plant&amp;body=Plan%3A%20Plant%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when Plant opens</a></div>
       </div>
@@ -199,6 +200,12 @@
         <div class="plan-cta"><a class="btn" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Lite&amp;body=Plan%3A%20Lite%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when Lite opens</a></div>
       </div>
     </div>
+    <ul class="trust-row" aria-label="What you can check before you pay">
+      <li><b>No account</b>, no upload — data stays in your browser</li>
+      <li><b>243</b> automated decision tests</li>
+      <li>Every rule published: <a href="methodology.html">R1–R10</a></li>
+      <li><a href="refund.html">14-day refund window</a> once checkout opens</li>
+    </ul>
     <p class="small muted" style="margin-top:12px">Prices are the planned launch prices. Nothing is charged in this build: there is no checkout, and the plan selector in Settings is a preview. The plan limits and the white-label COA are what each tier will get — the build itself does not enforce them yet, and it prints no watermark.</p>
     <p class="notify-note">The “Tell me when” buttons open an email to us in your own mail app, with the plan already filled in. Nothing is sent until you press send, and we write back once, when checkout opens.</p>
   </div>
@@ -258,6 +265,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="sitefoot">
   <div class="site-wrap">
     <div class="links">
@@ -275,6 +284,9 @@
   </div>
 </footer>
 
-</main>
+<nav class="mobile-cta" aria-label="Get started">
+  <a class="btn btn-primary" href="app.html#/dashboard">Try with sample data</a>
+  <a class="btn" href="tools/coa-precheck.html">Free pre-check</a>
+</nav>
 </body>
 </html>

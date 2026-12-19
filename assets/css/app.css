@@ -69,6 +69,7 @@ small, .small { font-size: .82rem; }
 .ws-chip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-chip { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--brand-soft); color: var(--brand-dark); border-radius: 6px; padding: 4px 7px; }
 .plan-chip.free { background: #eef1f2; color: #46565d; }
+a.plan-chip:hover { text-decoration: none; box-shadow: 0 0 0 2px var(--brand-soft); }
 
 .appfoot { border-top: 1px solid var(--line); background: #fff; padding: 16px 20px; color: var(--muted); font-size: .78rem; }
 .appfoot-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }

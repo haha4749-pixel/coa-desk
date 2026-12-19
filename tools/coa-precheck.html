@@ -27,6 +27,12 @@
   .toolgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 900px) { .toolgrid { grid-template-columns: 1fr; } }
   textarea#paste { min-height: 300px; font-size: .8rem; }
+  @media (max-width: 640px) {
+    textarea#paste { min-height: 190px; font-size: 16px; } /* 16px stops iOS zooming into the field */
+    .toolgrid .row .btn { flex: 1 1 100%; }
+  }
+  #out { scroll-margin-top: 72px; } /* clears the sticky site bar */
+  #out:focus { outline: none; }
   table.checklist { width: 100%; border-collapse: collapse; font-size: .86rem; }
   table.checklist th, table.checklist td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   table.checklist th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -42,6 +48,7 @@
       <a href="../index.html#how" class="hide-sm">How it works</a>
       <a href="../guides/index.html" class="hide-sm">Guides</a>
       <a href="../methodology.html" class="hide-sm">Rules</a>
+      <a href="../index.html#pricing">Pricing</a>
       <a class="btn btn-sm btn-primary" href="../app.html">Open workspace</a>
     </nav>
   </div>
@@ -69,7 +76,7 @@
       </div>
 
       <div>
-        <div id="out">
+        <div id="out" tabindex="-1" aria-live="polite">
           <div class="tool-card">
             <h3>What is checked</h3>
             <ul class="small" style="margin:8px 0 0;padding-left:18px;color:var(--ink-2);display:grid;gap:5px">
@@ -104,6 +111,8 @@
   </div>
 </section>
 
+</main>
+
 <footer class="sitefoot">
   <div class="site-wrap">
     <div class="links">
@@ -117,8 +126,6 @@
     <p>The pre-check looks for the presence of items in the text you paste. It does not verify that the certificate is genuine, and it is not a laboratory, a certification body or regulatory advice.</p>
   </div>
 </footer>
-
-</main>
 
 <script src="precheck.js"></script>
 <script>
@@ -170,8 +177,17 @@
     '<p class="ns-line"><b>This check is about the paper, not the lot.</b> Whether it may ship turns on the limit that applies to this product, this customer and this specification version, and on who signed the decision.</p>' +
     '<p class="ns-line">The decision record, the specification versions and each customer\'s limits are what the workspace keeps. It runs in this browser, with no account.</p>' +
     '<a class="btn btn-primary btn-sm" href="../app.html">Open the workspace</a> ' +
-      '<a class="btn btn-sm" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Solo&body=Plan%3A%20Solo%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when checkout opens</a>' +
+      '<a class="btn btn-sm" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Solo&body=Plan%3A%20Solo%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when checkout opens</a> ' +
+      '<a class="btn btn-sm btn-ghost" href="../index.html#pricing">See plans</a>' +
+    '<p class="ns-line small muted" style="margin:10px 0 0">The workspace is free to use in this build, with no account. Nothing is charged.</p>' +
     '</div>';
+
+  /* On a phone the result sits under the text box; bring it into view after a check. */
+  function showResult() {
+    if (!window.matchMedia || !window.matchMedia('(max-width: 900px)').matches) return;
+    if (out.scrollIntoView) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try { out.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+  }
 
   function esc(s) {    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -182,6 +198,7 @@
     var text = paste.value;
     if (!text.trim()) {
       out.innerHTML = '<div class="banner warn">Paste the certificate text first.</div>';
+      paste.focus();
       return;
     }
     var r = CDP.run(text);
@@ -208,6 +225,7 @@
 
     out.innerHTML = '<div class="verdict ' + (r.found === r.total ? 'good' : 'bad') + '"><b>' + r.found + ' of ' + r.total + '</b> items found. ' + esc(r.verdict) + '</div>' +
       '<div class="checkout">' + rows + '</div>' + extra + request + NEXT;
+    showResult();
 
     var copyBtn = document.getElementById('copy-req');
     if (copyBtn) {

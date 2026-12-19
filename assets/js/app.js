@@ -66,14 +66,36 @@
   function currentPlan() { return L ? L.effectivePlan(state.settings || {}) : ((state.settings && state.settings.plan) || 'free'); }
   function limits() { return PLAN_LIMITS[currentPlan()] || PLAN_LIMITS.free; }
   function paidLaunch() { return !!(L && L.enabled()); }
+  /* Paid launch: paid-launch text follows the language switcher (i18n-paid.js); English here is the fallback. */
+  function pt(key, en, vars) {
+    var s = (I18N && I18N.has(key, 'en')) ? I18N.t(key, vars) : en;
+    return String(s).replace(/\{(\w+)\}/g, function (m, n) { return vars && vars[n] != null ? String(vars[n]) : m; });
+  }
+  function limitsText(lim) { return pt('paid.limits', '{a} products and {b} lots', { a: lim.products, b: lim.lots }); }
   function upgradeModal(what) {
-    var l = limits();
-    var body = '<p>The Free plan keeps ' + l.products + ' products and ' + l.lots + ' lots. You have reached the ' + esc(what) + ' limit.</p>' +
-      '<p class="small muted">' + esc(L.CONFIG.PRO_LABEL) + ' (' + esc(L.CONFIG.PRO_PRICE) + ') raises it to ' + PLAN_LIMITS.solo.products + ' products and ' + PLAN_LIMITS.solo.lots + ' lots. ' +
-      'Nothing you have recorded is deleted or locked. Already bought? Enter your licence key in Settings.</p>';
-    var foot = (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">Get ' + esc(L.CONFIG.PRO_LABEL) + '</a>' : '') +
-      '<button class="btn" data-act="go-settings-licence">Enter licence key</button>';
-    openModal('Free plan limit reached', body, foot);
+    var kind = what === 'product' ? 'products' : 'lots';
+    var body = '<p>' + esc(pt('paid.freeKeeps', 'The Free plan keeps {limits}.', { limits: limitsText(PLAN_LIMITS.free) })) + ' ' +
+      esc(pt('paid.reached.' + kind, kind === 'products' ? 'You have reached the product limit.' : 'You have reached the lot limit.')) + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.raise', '{label} ({price}) raises it to {limits}.', { label: L.CONFIG.PRO_LABEL, price: L.CONFIG.PRO_PRICE, limits: limitsText(PLAN_LIMITS.solo) })) + ' ' +
+      esc(pt('paid.kept', 'Nothing you have recorded is deleted or locked: existing records stay editable, printable and exportable.')) + ' ' +
+      esc(pt('paid.bought', 'Already bought? Enter your licence key in Settings.')) + '</p>';
+    var foot = (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">' + esc(pt('paid.buy', 'Get {label}', { label: L.CONFIG.PRO_LABEL })) + '</a>' : '') +
+      '<button class="btn" data-act="go-settings-licence">' + esc(pt('paid.enterKey', 'Enter licence key')) + '</button>';
+    openModal(pt('paid.limit.title', 'Free plan limit reached'), body, foot);
+  }
+  /* Dashboard note for a Free workspace at or over a limit (records kept from before the launch, or after a licence
+     was removed). Flag off, a licence or the loaded sample: never shown. */
+  function limitBanner() {
+    if (!paidLaunch() || currentPlan() !== 'free') return '';
+    var st = L.limitStatus({ products: state.products.length, lots: state.lots.length }, { products: PLAN_LIMITS.free.products, lots: PLAN_LIMITS.free.lots });
+    if (!st.length) return '';
+    var msg = st.map(function (s) {
+      var v = { count: s.count, limit: s.limit, noun: pt('paid.n.' + s.what, s.what), label: L.CONFIG.PRO_LABEL };
+      return s.over ? pt('paid.over', 'This workspace has {count} {noun}, more than the {limit} Free keeps. Nothing is deleted or locked: you can still open, edit, print and export all of it. Adding more needs {label}.', v)
+        : pt('paid.full', 'This workspace has reached the Free limit of {limit} {noun}. Adding more needs {label}; everything already recorded stays as it is.', v);
+    }).join(' ');
+    return '<div class="card limit-note" role="status" style="margin-bottom:14px"><div class="card-body"><p class="small">' + esc(msg) + '</p>' +
+      '<a class="btn btn-sm" href="#/settings">' + esc(pt('paid.planLink', 'Plan and licence')) + '</a></div></div>';
   }
 
   /* ------------------------------------------------------------------ boot */
@@ -391,6 +413,7 @@
       '<span class="spacer"></span>' +
       '<button class="btn" data-act="new-lot">Record a lot</button>' +
       '<a class="btn btn-primary" href="#/review">Review a supplier COA</a></div>' +
+      limitBanner() +
       firstRunCard() +
 
       '<div class="stat-row">' +
@@ -908,18 +931,40 @@
 
   /* -------------------------------------------------------------- settings */
 
+  /* Activate from the button or Enter in the key field; the message says what is wrong with a refused key. */
+  function keyMessage(key) {
+    var why = L.keyProblem(key);
+    if (why === 'empty') return pt('paid.err.empty', 'Paste the licence key first.');
+    if (why === 'other-product') return pt('paid.err.other', 'That key is for another product. {product} keys start with {prefix}-.', { product: 'CoaDesk', prefix: L.PREFIX });
+    return pt('paid.err.typo', 'That licence key is not valid. Copy it again from your purchase.');
+  }
+  function licenceHelp() {
+    return '<p class="small muted licence-help">' + esc(pt('paid.lost', 'Lost the key? It is in the email that came with your purchase. If you cannot find it, write to {email} from the address you bought with and we will send it again.', { email: 'haha4749@gmail.com' })) + '</p>' +
+      '<p class="small muted licence-help">' + esc(pt('paid.device', 'The key is checked on this device only and is never sent anywhere. New computer or browser: paste the same key there and move your records with the JSON backup.')) + '</p>';
+  }
+  function activateLicence() {
+    var input = $('#licence-key'); var key = input ? input.value : '';
+    if (!L.isValid(key)) { toast(keyMessage(key), true); return; }
+    state.settings.licenseKey = L.normalize(key);
+    state.settings.plan = L.planAfterLicenceChange(state.settings, true);
+    S.saveSettings(state.settings).then(function () { toast(pt('paid.activated', '{label} activated on this device', { label: L.CONFIG.PRO_LABEL })); render(); });
+  }
   function licenceBlock() {
     var key = state.settings.licenseKey;
     var on = L.isValid(key);
-    return '<div class="field" id="licence-block"><span>Plan: <b>' + esc(limits().label) + '</b></span>' +
+    var label = L.CONFIG.PRO_LABEL;
+    return '<div class="field" id="licence-block"><span>' + esc(pt('paid.plan', 'Plan')) + ': <b>' + esc(limits().label) + '</b></span>' +
       (on
-        ? '<p class="small muted">Licensed on this device (key ' + esc(L.mask(key)) + ').</p><button class="btn btn-sm" data-act="remove-licence">Remove licence</button>'
-        : '<p class="small muted">Free keeps ' + PLAN_LIMITS.free.products + ' products and ' + PLAN_LIMITS.free.lots + ' lots. Bought ' + esc(L.CONFIG.PRO_LABEL) + '? Paste the licence key from your purchase.</p>' +
-          '<div class="row tight"><input type="text" id="licence-key" placeholder="' + L.PREFIX + '-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="max-width:240px">' +
-          '<button class="btn btn-sm" data-act="activate-licence">Activate</button></div>' +
-          (L.showBuyButton() ? '<p><a class="btn btn-sm btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">Get ' + esc(L.CONFIG.PRO_LABEL) + '</a></p>' : '')) +
+        ? '<p class="small muted">' + esc(pt('paid.on', 'Licensed on this device (key {key}).', { key: L.mask(key) })) + '</p><button class="btn btn-sm" data-act="remove-licence">' + esc(pt('paid.remove', 'Remove licence')) + '</button>' +
+          '<p class="small muted licence-help">' + esc(pt('paid.device', 'The key is checked on this device only and is never sent anywhere. New computer or browser: paste the same key there and move your records with the JSON backup.')) + '</p>'
+        : '<p class="small muted">' + esc(pt('paid.free', 'Free keeps {limits}. Bought {label}? Paste the licence key from your purchase.', { limits: limitsText(PLAN_LIMITS.free), label: label })) + '</p>' +
+          '<div class="row tight"><input type="text" id="licence-key" placeholder="' + L.PREFIX + '-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="' + esc(pt('paid.enterKey', 'Enter licence key')) + '" style="max-width:240px">' +
+          '<button class="btn btn-sm" data-act="activate-licence">' + esc(pt('paid.activate', 'Activate')) + '</button></div>' +
+          (L.showBuyButton() ? '<p><a class="btn btn-sm btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">' + esc(pt('paid.buy', 'Get {label}', { label: label })) + '</a></p>' : '') +
+          licenceHelp()) +
       '</div>';
   }
+
 
   function renderSettings() {
     var l = limits();
@@ -1208,6 +1253,10 @@
   }
 
   function bindActions() {
+    /* Enter in the licence key field activates it, same as the button (final pre-launch pass). */
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && ev.target && ev.target.id === 'licence-key') { if (ev.preventDefault) ev.preventDefault(); activateLicence(); }
+    });
     document.addEventListener('click', function (ev) {
       var el = ev.target.closest('[data-act]');
       if (!el) return;
@@ -1228,19 +1277,13 @@
         case 'new-product':
           newProductModal(); break;
         case 'activate-licence':
-          (function () {
-            var input = $('#licence-key'); var key = input ? input.value : '';
-            if (!L.isValid(key)) { toast('That licence key is not valid. Copy it again from your purchase.', true); return; }
-            state.settings.licenseKey = L.normalize(key);
-            state.settings.plan = L.planAfterLicenceChange(state.settings, true);
-            S.saveSettings(state.settings).then(function () { toast(L.CONFIG.PRO_LABEL + ' activated on this device'); render(); });
-          })();
+          activateLicence();
           break;
         case 'remove-licence':
-          if (!window.confirm('Remove the licence from this device and go back to the Free limits?')) break;
+          if (!window.confirm(pt('paid.removeConfirm', 'Remove the licence from this device and go back to the Free limits?'))) break;
           delete state.settings.licenseKey;
           state.settings.plan = L.planAfterLicenceChange(state.settings, false);
-          S.saveSettings(state.settings).then(function () { toast('Licence removed — back on Free'); render(); });
+          S.saveSettings(state.settings).then(function () { toast(pt('paid.removed', 'Licence removed — back on Free')); render(); });
           break;
         case 'go-settings-licence':
           closeModal(); nav('settings');

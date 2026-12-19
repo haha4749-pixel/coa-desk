@@ -165,7 +165,8 @@
   <div class="site-wrap">
     <div class="eyebrow">Pricing</div>
     <h2 class="sec">Priced under the tools that already do half of this.</h2>
-    <p class="sec-sub">One workspace, one browser, no server. Checkout opens after launch; until then the workspace is free to use with your own data.</p>
+    <p data-paid="pre" class="sec-sub">One workspace, one browser, no server. Checkout opens after launch; until then the workspace is free to use with your own data.</p>
+    <p class="sec-sub" data-paid="on" hidden>One workspace, one browser, no server. Solo is on sale: checkout gives you a licence key that unlocks this browser, with no account.</p>
     <div class="price-grid">
       <div class="plan">
         <h3>Free</h3><div class="tagline">Try the decision</div>
@@ -179,7 +180,7 @@
         <div class="price">$49<small>/mo</small></div>
         <div class="small muted">or $399/year <span class="save" data-monthly="49" data-yearly="399">save 32%</span></div>
         <ul><li>50 products, 500 lots/year</li><li>Customer-specific limits</li><li>COA, rejection notice, audit pack</li><li>Review mode for received certificates</li><li>Audit log, JSON backup</li></ul>
-        <div class="plan-cta"><a class="btn btn-primary" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Solo&amp;body=Plan%3A%20Solo%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when Solo opens</a></div>
+        <div class="plan-cta"><a class="btn btn-primary" data-paid="pre" href="mailto:haha4749@gmail.com?subject=CoaDesk%20launch%3A%20Solo&amp;body=Plan%3A%20Solo%0ACompany%3A%0AWhat%20you%20make%20or%20review%3A%0ARoughly%20how%20many%20lots%20a%20month%3A%0AAnything%20the%20plan%20must%20do%20before%20you%20would%20pay%20for%20it%3A%0A">Tell me when Solo opens</a><a class="btn btn-primary" data-paid="on" data-checkout hidden href="#pricing">Get Solo</a></div>
       </div>
       <div class="plan">
         <h3>Plant</h3><div class="tagline">Two lines or more</div>
@@ -205,9 +206,11 @@
       <li><b>No account</b>, no upload — data stays in your browser</li>
       <li><b>243</b> automated decision tests</li>
       <li>Every rule published: <a href="methodology.html">R1–R10</a></li>
-      <li><a href="refund.html">14-day refund window</a> once checkout opens</li>
+      <li data-paid="pre"><a href="refund.html">14-day refund window</a> once checkout opens</li>
+      <li data-paid="on" hidden><a href="refund.html">14-day refund window</a> on every purchase</li>
     </ul>
-    <p class="small muted" style="margin-top:12px">Prices are the planned launch prices. Nothing is charged in this build: there is no checkout, and the plan selector in Settings is a preview. The plan limits and the white-label COA are what each tier will get — the build itself does not enforce them yet, and it prints no watermark.</p>
+    <p data-paid="pre" class="small muted" style="margin-top:12px">Prices are the planned launch prices. Nothing is charged in this build: there is no checkout, and the plan selector in Settings is a preview. The plan limits and the white-label COA are what each tier will get — the build itself does not enforce them yet, and it prints no watermark.</p>
+    <p class="small muted" style="margin-top:12px" data-paid="on" hidden>Solo is sold through the checkout provider, which takes the payment and issues refunds. Your own workspace starts on Free (2 products, 5 lots) and keeps everything recorded before; the sample stays unlimited. Plant, Lab / Consultant and Lite are not on sale yet.</p>
     <p class="notify-note">The “Tell me when” buttons open an email to us in your own mail app, with the plan already filled in. Nothing is sent until you press send, and we write back once, when checkout opens.</p>
   </div>
 </section>
@@ -220,7 +223,8 @@
     <div class="notbuilt">
       <div><span class="x">×</span><span>Multi-user sync. One browser holds one workspace today; the JSON backup is how it moves.</span></div>
       <div><span class="x">×</span><span>Reading a certificate PDF. Tables are pasted or typed (CSV); the pre-check reads pasted text.</span></div>
-      <div><span class="x">×</span><span>Licence check and payment. The plan selector is a preview.</span></div>
+      <div data-paid="pre"><span class="x">×</span><span>Licence check and payment. The plan selector is a preview.</span></div>
+      <div data-paid="on" hidden><span class="x">×</span><span>An account or a licence server. The licence key is checked in your browser only.</span></div>
       <div><span class="x">×</span><span>White-label PDF and the audit pack merge across lots — the Plant items.</span></div>
       <div><span class="x">×</span><span>ERP or LIMS integration. There is no API in this build.</span></div>
       <div><span class="x">×</span><span>Automatic re-judgement of older lots when a specification changes. You choose the version to judge against.</span></div>
@@ -243,8 +247,10 @@
         <p>Because 10.04 rounds to 10.0 at the precision the limit is written to, which is the usual convention when a lab reports more decimals than the specification uses. 10.05 rounds to 10.1 and fails. The rule is printed on every verdict, and the rounding rule is described on the <a href="methodology.html">rules page</a>.</p></details>
       <details><summary>Can I use this instead of a certification?</summary>
         <p>No. CoaDesk records test results against a specification you entered. It is not a laboratory, not a certification body and not regulatory advice. The release decision and its signature stay with your qualified person.</p></details>
-      <details><summary>What would Solo add that Free does not?</summary>
+      <details data-paid="pre"><summary>What would Solo add that Free does not?</summary>
         <p>Free keeps 2 products and 5 lots with every rule R1–R10, the COA and the rejection notice. Solo keeps 50 products and 500 lots for $49/month or $399/year once checkout opens, and adds customer-specific limits, the audit pack, review mode for received certificates, the audit log and JSON backup. Until checkout opens the workspace is free to use with your own data, and nothing in this build takes payment.</p></details>
+      <details data-paid="on" hidden><summary>What does Solo add, and how do I get it?</summary>
+        <p>Free keeps 2 products and 5 lots with every rule R1–R10, the COA and the rejection notice. Solo keeps 50 products and 500 lots for $49/month or $399/year, and adds customer-specific limits, the audit pack, review mode for received certificates, the audit log and JSON backup. Checkout gives you a licence key that unlocks Solo in this browser, with no account; everything you recorded on Free stays.</p></details>
       <details><summary>Can I try it before deciding?</summary>
         <p>Yes. “Try the sample in one click” opens the sample workspace without limits, so you can open every lot, switch a lot between customer specifications and print the documents. When you are ready for your own records, press “Start my own, free” on the sample guide (or Settings → Clear this workspace). A licence bought later stays on this device when you load a sample or clear the workspace.</p></details>
       <details><summary>Who is it for?</summary>
@@ -293,8 +299,11 @@
   <a class="btn btn-primary" href="app.html#/try-sample">Try the sample</a>
   <a class="btn" href="tools/coa-precheck.html">Free pre-check</a>
 </nav>
+<script src="assets/js/license.js"></script>
+<script src="assets/js/paid-launch.js"></script>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/i18n-firstrun.js"></script>
+<script src="assets/js/i18n-paid.js"></script>
 <script src="assets/js/landing-lang.js"></script>
 </body>
 </html>

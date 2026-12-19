@@ -35,17 +35,21 @@
   <div class="site-wrap prose">
     <div class="eyebrow">Refunds</div>
     <h1 style="font-size:1.6rem">Refund and cancellation policy</h1>
-    <p class="sec-sub">Nothing is on sale yet. This page sets out how refunds will work once paid plans open.</p>
+    <p data-paid="pre" class="sec-sub">Nothing is on sale yet. This page sets out how refunds will work once paid plans open.</p>
+    <p class="sec-sub" data-paid="on" hidden>Solo is on sale. This page sets out how refunds work: 14 days from purchase.</p>
 
-    <h2>1. Nothing is on sale yet</h2>
-    <p>CoaDesk is free to use while the product is before launch: no paid plan is available and no payment is taken on this site today — there is no checkout, no licence check and no account. The plan selector in Settings is a preview only. This page describes the policy that will apply to purchases once paid plans open; the 14-day refund window is stated here and will be shown on the product page and at checkout before anything is sold.</p>
+    <h2 data-paid="pre">1. Nothing is on sale yet</h2>
+    <h2 data-paid="on" hidden>1. What is on sale</h2>
+    <p data-paid="pre">CoaDesk is free to use while the product is before launch: no paid plan is available and no payment is taken on this site today — there is no checkout, no licence check and no account. The plan selector in Settings is a preview only. This page describes the policy that will apply to purchases once paid plans open; the 14-day refund window is stated here and will be shown on the product page and at checkout before anything is sold.</p>
+    <p data-paid="on" hidden>Solo is on sale through the checkout provider (Gumroad), which takes the payment. A purchase gives you a licence key that unlocks Solo in your browser; there is no account and the key is checked on your device only. Free stays free, and Plant, Lab / Consultant and Lite are not on sale yet. The 14-day refund window below is shown on the product page and at checkout in the same words.</p>
 
     <h2>2. What you would be buying</h2>
     <p>CoaDesk is software for food businesses: the workspace that compares recorded test results with the specification versions you enter, the free COA pre-check tool, the guides and the register spreadsheet template, and — when they open — paid plans. Nothing is shipped and there is no physical product. The workspace runs in your browser and keeps its data there; a paid plan buys the features listed on the <a href="index.html#pricing">pricing section</a>, not storage on a server.</p>
 
     <h2>3. The refund window</h2>
     <p><b>The refund window is 14 days.</b> Refunds are offered within 14 days of purchase if the product does not work as described or was bought in error. Contact <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a> with your Gumroad order number, or request the refund through Gumroad. Approved refunds go back to the original payment method via Gumroad; timing depends on your bank.</p>
-    <p>Nothing is on sale yet, so no refund can be requested today. When paid plans open, these 14 days will be written here, on the product page and at checkout in the same words.</p>
+    <p data-paid="pre">Nothing is on sale yet, so no refund can be requested today. When paid plans open, these 14 days will be written here, on the product page and at checkout in the same words.</p>
+    <p data-paid="on" hidden>The same 14 days are written on the product page and at checkout.</p>
     <p>Within that window: if a plan or a download does not work as described, or you bought it in error, ask for a refund and it will be refunded. For a membership, a refund ends the access that came with it. A refund may be declined where the material has been redistributed or resold, or where the request falls outside the 14 days and outside a statutory right described in section 6.</p>
 
     <h2>4. If a file or a page does not work</h2>
@@ -69,7 +73,7 @@
     <p>Payments, when they exist, will be processed by the checkout provider (for example Gumroad), which acts as merchant of record and issues refunds to the original payment method. Approved refunds are returned by that provider; how quickly the amount appears on a statement depends on the bank or card issuer. Taxes collected by the provider are refunded with the purchase.</p>
 
     <h2>9. Who provides this</h2>
-    <p>CoaDesk is provided by Lee Jiyoung, Republic of Korea. Support address: <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a>. Nothing is on sale yet, so there is no refund to request today; this page describes the policy that will apply when paid plans open.</p>
+    <p>CoaDesk is provided by Lee Jiyoung, Republic of Korea. Support address: <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a>. <span data-paid="pre">Nothing is on sale yet, so there is no refund to request today; this page describes the policy that will apply when paid plans open.</span><span data-paid="on" hidden>To ask for a refund, write from the address you bought with and include your order number.</span></p>
     <p>What the tool does and does not do is in <a href="terms.html">Terms</a>; what is stored and where is in <a href="privacy.html">Privacy</a>; the rules behind every verdict are on the <a href="methodology.html">rules page</a>.</p>
 
     <p class="small muted" style="margin-top:26px">18 December 2026. CoaDesk name and domain subject to change before launch.</p>
@@ -92,5 +96,7 @@
 </footer>
 
 </main>
+<script src="assets/js/license.js"></script>
+<script src="assets/js/paid-launch.js"></script>
 </body>
 </html>

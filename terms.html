@@ -50,7 +50,8 @@
     <p>Verdicts are only as good as the specification versions you write. If a limit, unit, method or effective date is entered incorrectly, the judgement will be wrong in the same way. Check a version against the signed specification before you use it on a lot.</p>
 
     <h2>5. Price and plan</h2>
-    <p>The prices on the product page are the planned launch prices. This build has no checkout and takes no payment; the plan selector in Settings is a preview of what each plan includes. Prices and inclusions may change before launch, and anyone who used the workspace before then keeps access to their local data either way.</p>
+    <p data-paid="pre">The prices on the product page are the planned launch prices. This build has no checkout and takes no payment; the plan selector in Settings is a preview of what each plan includes. Prices and inclusions may change before launch, and anyone who used the workspace before then keeps access to their local data either way.</p>
+    <p data-paid="on" hidden>The prices on the product page are the current prices. Solo is sold through the checkout provider, which takes the payment; the licence key from your purchase unlocks Solo in your browser, checked on your device only. Plans not yet on sale are marked on the product page. Anyone who used the workspace before the paid launch keeps their local data; records over the Free limits are not deleted.</p>
 
     <h2>6. No warranty</h2>
     <p>The software is provided as it is, without warranty of any kind, to the extent the law allows. In no event is the provider liable for a release decision, a rejected shipment, a customer claim or any indirect loss arising from use of the tool.</p>
@@ -62,7 +63,7 @@
     <p>These terms and the product may change before launch. The date below is the version you are reading.</p>
 
     <h2>9. Who provides this</h2>
-    <p>CoaDesk is provided by Lee Jiyoung, Republic of Korea. It is free to use while the product is before launch; no payment is taken and no account is created. Questions, corrections and support requests: <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a>.</p>
+    <p>CoaDesk is provided by Lee Jiyoung, Republic of Korea. <span data-paid="pre">It is free to use while the product is before launch; no payment is taken and no account is created.</span><span data-paid="on" hidden>The Free plan is free to use; paid plans are paid through the checkout provider, and no account is created.</span> Questions, corrections and support requests: <a href="mailto:haha4749@gmail.com">haha4749@gmail.com</a>.</p>
 
     <p class="small muted" style="margin-top:26px">17 December 2026. CoaDesk name and domain subject to change before launch.</p>
   </div>
@@ -82,5 +83,7 @@
 </footer>
 
 </main>
+<script src="assets/js/license.js"></script>
+<script src="assets/js/paid-launch.js"></script>
 </body>
 </html>

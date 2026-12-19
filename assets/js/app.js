@@ -367,7 +367,20 @@
       '<a class="btn" href="#/products" style="margin-left:8px">Start with my own products</a>' +
       '<p class="small muted" style="margin-top:14px">The sample is fictional: 6 products, 3 customers, 12 specification versions and 7 lots, ' +
       'including one lot that passes for one customer and fails for another.</p>' +
+      samplePackPicker() +
       '</div>';
+  }
+
+  /* One-click sample packs by trade (assets/js/sample-packs.js). Fictional data; only offered on an empty workspace. */
+  function samplePackPicker() {
+    var Packs = CD.SamplePacks;
+    if (!Packs) return '';
+    return '<div class="pack-picker" aria-label="Sample packs by industry">' +
+      '<h4>Or try it with lots from your own trade</h4>' +
+      '<div class="pack-grid">' + Packs.list().map(function (p) {
+        return '<button type="button" class="pack" data-act="load-pack" data-id="' + esc(p.id) + '">' +
+          '<b>' + esc(p.label) + '</b><span>' + esc(p.blurb) + '</span></button>';
+      }).join('') + '</div></div>';
   }
 
   /* -------------------------------------------------------------- products */
@@ -838,7 +851,9 @@
     var toolbar = '<div class="doc-toolbar">' +
       '<button class="btn btn-primary" data-act="print">Print / save as PDF</button>' +
       '<a class="btn" href="#/lot/' + esc(lot.id) + '?spec=' + esc(spec.id) + '">Back to the lot</a>' +
-      '<span class="small muted">A4 · ' + esc(doc.title) + ' · ' + esc(doc.specVersionLine) + '</span></div>';
+      '<span class="small muted">A4 · ' + esc(doc.title) + ' · ' + esc(doc.specVersionLine) + '</span>' +
+      '<p class="print-tip">For a clean PDF: Destination <b>Save as PDF</b>, Paper <b>A4</b>, Margins <b>Default</b>, and untick <b>Headers and footers</b>. ' +
+      'Long tables continue on the next page with their header row repeated; the signature block is never split.</p></div>';
 
     host.innerHTML = '<div class="docwrap">' + toolbar + '<div class="sheet">' + docHtml(doc) + '</div></div>';
     document.title = doc.title + ' — ' + (lot.lotNumber || '');
@@ -1080,6 +1095,8 @@
           break;
         case 'load-sample':
           loadSample(); break;
+        case 'load-pack':
+          loadSample(id); break;
         case 'new-product':
           newProductModal(); break;
         case 'activate-licence':
@@ -1363,8 +1380,8 @@
     reader.readAsText(file);
   }
 
-  function loadSample() {
-    var w = Sample.build();
+  function loadSample(packId) {
+    var w = (packId && CD.SamplePacks && CD.SamplePacks.has(packId)) ? CD.SamplePacks.build(packId) : Sample.build();
     S.clearAll().then(function () {
       return Promise.all([
         S.putMany('products', w.products), S.putMany('specs', w.specs), S.putMany('customers', w.customers),
@@ -1372,7 +1389,7 @@
         S.saveSettings(w.settings)
       ]);
     }).then(function () { return boot(); }).then(function () {
-      toast('Sample workspace loaded');
+      toast(packId && CD.SamplePacks && CD.SamplePacks.has(packId) ? 'Sample pack loaded: ' + CD.SamplePacks.list().filter(function (p) { return p.id === packId; })[0].label : 'Sample workspace loaded');
       nav('dashboard');
     });
   }

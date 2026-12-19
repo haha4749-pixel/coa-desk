@@ -10,6 +10,11 @@
   var E = CD.Engine, S = CD.Store, Docs = CD.Docs, Sample = CD.Sample;
   var I18N = CD.I18n || null;
   function tr(key, vars) { return I18N ? I18N.t(key, vars) : key; }
+  /* 5th pass: English stays in the code as the fallback when a key is not in the dictionary */
+  function trOr(key, fallback, vars) {
+    if (I18N && I18N.has(key, 'en')) return I18N.t(key, vars);
+    return I18N && vars ? I18N.interpolate(fallback, vars) : fallback;
+  }
   var i18nReady = false;
   function initI18n() {
     if (i18nReady || !I18N) return;
@@ -895,11 +900,11 @@
         : Docs.packDoc(j, lot, spec, state.settings, opts);
 
     var toolbar = '<div class="doc-toolbar">' +
-      '<button class="btn btn-primary" data-act="print">Print / save as PDF</button>' +
-      '<a class="btn" href="#/lot/' + esc(lot.id) + '?spec=' + esc(spec.id) + '">Back to the lot</a>' +
+      '<button class="btn btn-primary" data-act="print">' + esc(trOr('ui.printPdf', 'Print / save as PDF')) + '</button>' +
+      '<a class="btn" href="#/lot/' + esc(lot.id) + '?spec=' + esc(spec.id) + '">' + esc(trOr('ui.backToLot', 'Back to the lot')) + '</a>' +
       '<span class="small muted">A4 · ' + esc(doc.title) + ' · ' + esc(doc.specVersionLine) + '</span>' +
-      '<p class="print-tip">For a clean PDF: Destination <b>Save as PDF</b>, Paper <b>A4</b>, Margins <b>Default</b>, and untick <b>Headers and footers</b>. ' +
-      'Long tables continue on the next page with their header row repeated; the signature block is never split.</p></div>';
+      '<p class="print-tip">' + trOr('ui.printTip', 'For a clean PDF: Destination <b>Save as PDF</b>, Paper <b>A4</b>, Margins <b>Default</b>, and untick <b>Headers and footers</b>. ' +
+      'Long tables continue on the next page with their header row repeated; the signature block is never split.') + '</p></div>';
 
     host.innerHTML = '<div class="docwrap">' + toolbar + '<div class="sheet">' + docHtml(doc) + '</div></div>';
     document.title = doc.title + ' — ' + (lot.lotNumber || '');
@@ -917,7 +922,7 @@
             var cls = (i === verdictCol) ? ' class="v"' : (/^\d{4}-\d{2}-\d{2}$/.test(String(c)) ? ' class="dt"' : '');
             return '<td' + cls + '>' + esc(c) + '</td>';
           }).join('') + '</tr>';
-        }).join('') : '<tr><td colspan="' + columns.length + '">No parameters</td></tr>') + '</tbody></table>';
+        }).join('') : '<tr><td colspan="' + columns.length + '">' + esc(trOr('doc.noParameters', 'No parameters')) + '</td></tr>') + '</tbody></table>';
     }
 
     var sections = (doc.sections || []).map(function (s) {
@@ -927,7 +932,7 @@
     return '' +
       '<div class="doc-head"><div><div class="company">' + esc(doc.company) + '</div>' +
       '<h1>' + esc(doc.title) + '</h1><div class="specline">' + esc(doc.specVersionLine) + '</div></div>' +
-      '<div class="ref"><b>' + esc(doc.ref) + '</b><br>Issued ' + esc(today()) + '</div></div>' +
+      '<div class="ref"><b>' + esc(doc.ref) + '</b><br>' + esc(trOr('doc.issued', 'Issued')) + ' ' + esc(today()) + '</div></div>' +
       '<div class="subline">' + esc(doc.subline) + '</div>' +
       meta +
       ((doc.rows && doc.rows.length && doc.columns && doc.columns.length) ? table(doc.columns, doc.rows, doc.columns.length - 1) : '') +
@@ -938,11 +943,11 @@
       (doc.outcome.reasons && doc.outcome.reasons.length ? '<ul style="margin:6px 0 0;padding-left:16px;font-size:9pt">' +
         doc.outcome.reasons.slice(0, 8).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') +
       '</div>' +
-      (doc.actions && doc.actions.length ? '<h2>Requested action</h2><ol style="font-size:9pt;margin:4px 0 10px;padding-left:18px">' +
+      (doc.actions && doc.actions.length ? '<h2>' + esc(trOr('doc.requestedAction', 'Requested action')) + '</h2><ol style="font-size:9pt;margin:4px 0 10px;padding-left:18px">' +
         doc.actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>' : '') +
       '<div class="sign"><div><div class="line">' + esc(doc.approval.approver || '') + '</div>' +
-      'Name and signature (' + esc(doc.approval.signatureLine) + ')</div>' +
-      '<div><div class="line">' + esc(doc.approval.date || '') + '</div>Date</div></div>' +
+      esc(trOr('doc.nameSignature', 'Name and signature ({role})', { role: doc.approval.signatureLine })) + '</div>' +
+      '<div><div class="line">' + esc(doc.approval.date || '') + '</div>' + esc(trOr('doc.col.date', 'Date')) + '</div></div>' +
       (doc.approval.statement ? '<p style="font-size:8.6pt;margin:8px 0 0">' + esc(doc.approval.statement) + '</p>' : '') +
       '<div class="foot">' + esc(doc.footer) + '</div>';
   }

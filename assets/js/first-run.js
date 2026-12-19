@@ -4,6 +4,12 @@
  * already computed and gets back what to point the visitor at, so the guide
  * can only name a lot the rules really held back and plan numbers that match
  * the real limits. Tested in tests/first-run.test.js.
+ *
+ * 7th pass: steps() and planLines() take an optional translator tx(key, vars)
+ * (the app passes CD.I18n.t). Without it, or when tx has no entry for a key,
+ * the English template written here is used, so the English text is exactly
+ * what it was before; i18n-firstrun.js carries the same English strings plus
+ * Spanish and French.
  */
 (function (root, factory) {
   var api = factory();
@@ -14,6 +20,26 @@
   'use strict';
 
   function notReleasable(d) { return d === 'HOLD' || d === 'REJECT'; }
+
+  function fill(str, vars) {
+    if (!vars) return str;
+    return String(str).replace(/\{(\w+)\}/g, function (m, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) && vars[name] != null ? String(vars[name]) : m;
+    });
+  }
+
+  /* translated text when tx knows the key, otherwise the English template */
+  function say(tx, key, en, vars) {
+    var s = typeof tx === 'function' ? tx(key, vars) : undefined;
+    if (typeof s !== 'string' || s === key) s = fill(en, vars);
+    return s;
+  }
+
+  /* '$49/month or $399/year' in the chosen language; any other wording is left as written */
+  function priceText(price, tx) {
+    var m = /^\$(\d+(?:\.\d+)?)\/month or \$(\d+(?:\.\d+)?)\/year$/.exec(String(price || ''));
+    return m ? say(tx, 'fr.price', '${monthly}/month or ${annual}/year', { monthly: m[1], annual: m[2] }) : String(price || '');
+  }
 
   /*
    * lots: [{ id, lotNumber, productName, disposition, specLabel, summary,
@@ -47,36 +73,37 @@
     };
   }
 
-  /* Three places to look, in the order a QA reviewer would. */
-  function steps(h) {
+  /* Three places to look, in the order a QA reviewer would. tx: optional translator. */
+  function steps(h, tx) {
     var out = [];
     if (h) {
       out.push({
         key: 'lot',
-        title: 'Open lot ' + h.lotNumber,
-        text: h.productName + ', judged against ' + h.specLabel + ': ' + h.disposition + '. Each result row names the rule that decided it.',
+        title: say(tx, 'fr.step.lot.title', 'Open lot {lot}', { lot: h.lotNumber }),
+        text: say(tx, 'fr.step.lot.text', '{product}, judged against {spec}: {disposition}. Each result row names the rule that decided it.',
+          { product: h.productName, spec: h.specLabel, disposition: say(tx, 'fr.disp.' + h.disposition, h.disposition) }),
         href: '#/lot/' + h.lotId
       });
       if (h.releaseSpecId) {
         out.push({
           key: 'contrast',
-          title: 'Judge it against ' + h.releaseSpecLabel,
-          text: 'Same lot, same results, another signed specification: this one releases it.',
+          title: say(tx, 'fr.step.contrast.title', 'Judge it against {spec}', { spec: h.releaseSpecLabel }),
+          text: say(tx, 'fr.step.contrast.text', 'Same lot, same results, another signed specification: this one releases it.'),
           href: '#/lot/' + h.lotId + '?spec=' + h.releaseSpecId
         });
       }
     } else {
       out.push({
         key: 'lots',
-        title: 'Open a lot',
-        text: 'Each lot is judged against the specification its customer signed.',
+        title: say(tx, 'fr.step.lots.title', 'Open a lot'),
+        text: say(tx, 'fr.step.lots.text', 'Each lot is judged against the specification its customer signed.'),
         href: '#/lots'
       });
     }
     out.push({
       key: 'review',
-      title: 'Review a supplier COA',
-      text: 'Paste the result table from a certificate and see the verdict against your own limits.',
+      title: say(tx, 'fr.step.review.title', 'Review a supplier COA'),
+      text: say(tx, 'fr.step.review.text', 'Paste the result table from a certificate and see the verdict against your own limits.'),
       href: '#/review'
     });
     return out;
@@ -100,7 +127,11 @@
     };
   }
 
-  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  /* "1 lot" / "5 lots"; word is 'product' or 'lot' */
+  function plural(n, word, tx) {
+    var one = n === 1;
+    return say(tx, 'fr.' + word + (one ? '.one' : '.other'), '{n} ' + word + (one ? '' : 's'), { n: n });
+  }
 
   /* What Free and Solo include, as listed on the pricing cards of index.html (kept in sync by tests). */
   var FREE_FEATURES = ['Every rule R1–R10, the COA and the rejection notice'];
@@ -116,19 +147,26 @@
    * onSale: false while PAID_LAUNCH_ENABLED is false — the lines then say the
    * paid plan is planned, not on sale.
    */
-  function planLines(fit, label, price, onSale) {
+  function planLines(fit, label, price, onSale, tx) {
     var lines = [];
-    lines.push('This sample: ' + plural(fit.products, 'product') + ', ' + plural(fit.lots, 'lot') + '.');
-    lines.push('Free keeps ' + plural(fit.free.products, 'product') + ' and ' + plural(fit.free.lots, 'lot') + ': ' + joinList(FREE_FEATURES) + '.');
-    lines.push(label + ' keeps ' + plural(fit.pro.products, 'product') + ' and ' + plural(fit.pro.lots, 'lot') +
-      ' (' + price + (onSale ? '' : ' once checkout opens') + '): ' + joinList(SOLO_FEATURES) + '.');
+    var and = ' ' + say(tx, 'fr.and', 'and') + ' ';
+    lines.push(say(tx, 'fr.plan.sample', 'This sample: {products}, {lots}.',
+      { products: plural(fit.products, 'product', tx), lots: plural(fit.lots, 'lot', tx) }));
+    lines.push(say(tx, 'fr.plan.free', 'Free keeps {products} and {lots}: {features}.',
+      { products: plural(fit.free.products, 'product', tx), lots: plural(fit.free.lots, 'lot', tx),
+        features: say(tx, 'fr.features.free', joinList(FREE_FEATURES)) }));
+    lines.push(say(tx, onSale ? 'fr.plan.pro' : 'fr.plan.proSoon',
+      onSale ? '{label} keeps {products} and {lots} ({price}): {features}.' : '{label} keeps {products} and {lots} ({price} once checkout opens): {features}.',
+      { label: label, products: plural(fit.pro.products, 'product', tx), lots: plural(fit.pro.lots, 'lot', tx),
+        price: priceText(price, tx), features: say(tx, 'fr.features.solo', joinList(SOLO_FEATURES)) }));
     if (fit.fitsFree) {
-      lines.push('A workspace this size fits on Free.');
+      lines.push(say(tx, 'fr.plan.fits', 'A workspace this size fits on Free.'));
     } else {
       var over = [];
-      if (fit.overFree.products) over.push(plural(fit.overFree.products, 'product'));
-      if (fit.overFree.lots) over.push(plural(fit.overFree.lots, 'lot'));
-      lines.push('A workspace like this one is ' + over.join(' and ') + ' over the Free limit, so it would need ' + label + '.');
+      if (fit.overFree.products) over.push(plural(fit.overFree.products, 'product', tx));
+      if (fit.overFree.lots) over.push(plural(fit.overFree.lots, 'lot', tx));
+      lines.push(say(tx, 'fr.plan.over', 'A workspace like this one is {over} over the Free limit, so it would need {label}.',
+        { over: over.join(and), label: label }));
     }
     return lines;
   }
@@ -138,5 +176,6 @@
     return !!(settings && settings.demoLoaded === true && !settings.firstRunHidden);
   }
 
-  return { FREE_FEATURES: FREE_FEATURES, SOLO_FEATURES: SOLO_FEATURES, headline: headline, steps: steps, planFit: planFit, planLines: planLines, shouldShow: shouldShow };
+  return { FREE_FEATURES: FREE_FEATURES, SOLO_FEATURES: SOLO_FEATURES, headline: headline, steps: steps, planFit: planFit, planLines: planLines, shouldShow: shouldShow,
+    say: say, priceText: priceText, joinList: joinList };
 }));

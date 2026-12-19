@@ -24,6 +24,15 @@ is no AI model in the product.
 | `methodology.html` | Rules R1–R10, rounding, LOQ and unit conventions |
 | `privacy.html`, `terms.html`, `refund.html` | Data handling, plain terms and the refund policy |
 
+## Languages
+
+The workspace has an English, Spanish and French switcher. The sample guide on the dashboard
+follows it (text in `assets/js/i18n-firstrun.js`; English is the text shown before). On the
+landing page the one-click sample buttons, the line under the hero button and the two plan FAQ
+entries switch to Spanish or French when the visitor picked that language in the app, or with
+`index.html?lang=es` / `?lang=fr` (the link does not change the saved choice; the rest of the
+landing is English for now).
+
 ## Status
 
 Free to use while the product is before launch. There is no checkout and no account: payments

@@ -435,11 +435,15 @@
       };
     });
     var h = F.headline(lots);
-    var title = !h ? 'Every sample lot is already judged'
-      : h.releaseSpecId ? 'Lot ' + h.lotNumber + ' is held for one customer and released for another'
-      : 'Lot ' + h.lotNumber + ' is not releasable under its specification';
-    var lead = h ? esc(h.productName) + (h.summary ? ': ' + esc(h.summary) : '') + '. Where to look:' : 'Where to look:';
-    var stepsHtml = F.steps(h).map(function (st, i) {
+    /* 7th pass: the card follows the language switcher (text in i18n-firstrun.js; English is the fallback) */
+    var tx = I18N ? function (k, v) { return I18N.t(k, v); } : null;
+    var say = function (k, en, v) { return F.say ? F.say(tx, k, en, v) : en; };
+    var title = !h ? say('fr.title.none', 'Every sample lot is already judged')
+      : h.releaseSpecId ? say('fr.title.contrast', 'Lot {lot} is held for one customer and released for another', { lot: h.lotNumber })
+      : say('fr.title.held', 'Lot {lot} is not releasable under its specification', { lot: h.lotNumber });
+    var where = say('fr.where', 'Where to look:');
+    var lead = h ? esc(h.productName) + (h.summary ? ': ' + esc(h.summary) : '') + '. ' + esc(where) : esc(where);
+    var stepsHtml = F.steps(h, tx).map(function (st, i) {
       return '<li><a href="' + esc(st.href) + '" data-first-run="' + esc(st.key) + '"><span class="fr-n">' + (i + 1) + '</span>' +
         '<span><b>' + esc(st.title) + '</b><span class="small muted">' + esc(st.text) + '</span></span></a></li>';
     }).join('');
@@ -447,28 +451,29 @@
     var price = L ? L.CONFIG.PRO_PRICE : '';
     var planHtml;
     if (paidLaunch() && L.isValid(state.settings.licenseKey)) {
-      planHtml = '<h3>Your ' + esc(label) + ' licence</h3>' +
-        '<p class="small muted">' + esc(label) + ' is active on this device (key ' + esc(L.mask(state.settings.licenseKey)) + '). Loading a sample or clearing the workspace keeps the licence.</p>' +
-        '<div class="row tight"><button class="btn btn-primary" data-act="start-own">Start my own workspace</button></div>';
+      planHtml = '<h3>' + esc(say('fr.licence.title', 'Your {label} licence', { label: label })) + '</h3>' +
+        '<p class="small muted">' + esc(say('fr.licence.text', '{label} is active on this device (key {key}). Loading a sample or clearing the workspace keeps the licence.',
+          { label: label, key: L.mask(state.settings.licenseKey) })) + '</p>' +
+        '<div class="row tight"><button class="btn btn-primary" data-act="start-own">' + esc(say('fr.licence.startOwn', 'Start my own workspace')) + '</button></div>';
     } else {
       var fit = F.planFit({ products: state.products.length, lots: state.lots.length }, PLAN_LIMITS.free, PLAN_LIMITS.solo);
-      planHtml = '<h3>Free or ' + esc(label) + ', for your own records</h3>' +
-        '<ul class="fr-plan">' + F.planLines(fit, label, price, paidLaunch()).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      planHtml = '<h3>' + esc(say('fr.plan.title', 'Free or {label}, for your own records', { label: label })) + '</h3>' +
+        '<ul class="fr-plan">' + F.planLines(fit, label, price, paidLaunch(), tx).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
         (paidLaunch()
-          ? '<p class="small muted">The sample opens without limits so all of it fits. Clear it and your own workspace starts on Free.</p>' +
+          ? '<p class="small muted">' + esc(say('fr.plan.note', 'The sample opens without limits so all of it fits. Clear it and your own workspace starts on Free.')) + '</p>' +
             '<div class="row tight">' +
-            (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener" data-first-run="pro">Get ' + esc(label) + '</a>' : '') +
-            '<button class="btn" data-act="go-settings-licence">Enter licence key</button>' +
-            '<button class="btn" data-act="start-own">Start my own, free</button></div>' +
-            '<p class="small muted" style="margin-top:8px">14-day refund. The licence key is checked on this device, no account.</p>'
-          : '<p class="small muted">Paid plans are not on sale yet. Until checkout opens your own workspace is free to use; nothing in this build takes payment.</p>' +
-            '<div class="row tight"><a class="btn" href="index.html#pricing" data-first-run="pricing">Compare plans</a>' +
-            '<button class="btn btn-primary" data-act="start-own">Start my own, free</button></div>');
+            (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener" data-first-run="pro">' + esc(say('fr.plan.buy', 'Get {label}', { label: label })) + '</a>' : '') +
+            '<button class="btn" data-act="go-settings-licence">' + esc(say('fr.plan.enterKey', 'Enter licence key')) + '</button>' +
+            '<button class="btn" data-act="start-own">' + esc(say('fr.plan.startOwn', 'Start my own, free')) + '</button></div>' +
+            '<p class="small muted" style="margin-top:8px">' + esc(say('fr.plan.refund', '14-day refund. The licence key is checked on this device, no account.')) + '</p>'
+          : '<p class="small muted">' + esc(say('fr.plan.notOnSale', 'Paid plans are not on sale yet. Until checkout opens your own workspace is free to use; nothing in this build takes payment.')) + '</p>' +
+            '<div class="row tight"><a class="btn" href="index.html#pricing" data-first-run="pricing">' + esc(say('fr.plan.compare', 'Compare plans')) + '</a>' +
+            '<button class="btn btn-primary" data-act="start-own">' + esc(say('fr.plan.startOwn', 'Start my own, free')) + '</button></div>');
     }
-    return '<section class="card first-run" id="first-run" aria-label="Sample walkthrough">' +
-      '<button class="btn btn-ghost btn-sm fr-close" data-act="hide-first-run" aria-label="Hide this guide">Hide</button>' +
+    return '<section class="card first-run" id="first-run" aria-label="' + esc(say('fr.aria', 'Sample walkthrough')) + '">' +
+      '<button class="btn btn-ghost btn-sm fr-close" data-act="hide-first-run" aria-label="' + esc(say('fr.hideAria', 'Hide this guide')) + '">' + esc(say('fr.hide', 'Hide')) + '</button>' +
       '<div class="fr-grid"><div class="fr-main">' +
-      '<div class="eyebrow">Sample workspace · start here</div>' +
+      '<div class="eyebrow">' + esc(say('fr.eyebrow', 'Sample workspace · start here')) + '</div>' +
       '<h2>' + esc(title) + '</h2>' +
       '<p class="muted">' + lead + '</p>' +
       '<ol class="fr-steps">' + stepsHtml + '</ol>' +

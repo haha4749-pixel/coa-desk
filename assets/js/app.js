@@ -8,6 +8,17 @@
   'use strict';
 
   var E = CD.Engine, S = CD.Store, Docs = CD.Docs, Sample = CD.Sample;
+  var I18N = CD.I18n || null;
+  function tr(key, vars) { return I18N ? I18N.t(key, vars) : key; }
+  var i18nReady = false;
+  function initI18n() {
+    if (i18nReady || !I18N) return;
+    i18nReady = true;
+    I18N.restore();
+    I18N.mountSwitcher($('#lang-switch'), document);
+    I18N.apply(document);
+    I18N.onChange(function () { render(); });
+  }
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -62,7 +73,41 @@
 
   /* ------------------------------------------------------------------ boot */
 
+  /* CSV import of lots with row-level recovery (csv-import.js + csv-import-ui.js): only valid rows are saved. */
+  function lotCapacity() {
+    var lim = limits().lots;
+    /* same rule as 'save-lot': the lot limit applies even before the paid launch */
+    if (!L) return lim === Infinity ? Infinity : Math.max(0, lim - state.lots.length);
+    if (L.canAdd(1e9, lim, null, true).allowed) return Infinity;
+    return Math.max(0, lim - state.lots.length);
+  }
+
+  function importLots() {
+    if (!CD.CsvImportUI || !CD.ImportSchema) return;
+    if (!state.products.length) { toast('Add a product first: every imported lot must name an existing product.', true); return; }
+    var ctx = { products: state.products, customers: state.customers, lots: state.lots, today: today(), newId: S.newId };
+    CD.CsvImportUI.open({
+      titleKey: 'csv.title.lots',
+      introKey: 'csv.intro.lots',
+      schema: CD.ImportSchema.lots(ctx),
+      ctx: ctx,
+      templateName: 'coadesk-lots',
+      capacity: lotCapacity(),
+      onLimit: function () { if (paidLaunch()) upgradeModal('lot'); else toast('This plan allows ' + limits().lots + ' lots.', true); },
+      toast: toast,
+      onImport: function (records) {
+        return records.reduce(function (p, l) { return p.then(function () { return save('lots', l); }); }, Promise.resolve())
+          .then(function () { return log('lots.imported', 'lot', records.length + ' lots', 'CSV import: ' + records.map(function (l) { return l.lotNumber; }).join(', ')); })
+          .then(function () {
+            state.lots.sort(function (a, b) { return String(b.manufacturedOn || '').localeCompare(String(a.manufacturedOn || '')); });
+            if (parseHash().parts[0] !== 'lots') nav('lots'); else render();
+          });
+      }
+    });
+  }
+
   function boot() {
+    initI18n();
     return Promise.all([
       S.getSettings(),
       S.getAll('products'), S.getAll('specs'), S.getAll('customers'),
@@ -538,7 +583,8 @@
 
     return '' +
       '<div class="page-head"><div><h1>Lots</h1><div class="sub">The disposition shown is the signed decision where one exists, otherwise what the engine decides now.</div></div>' +
-      '<span class="spacer"></span><button class="btn btn-primary" data-act="new-lot">Record a lot</button></div>' +
+      '<span class="spacer"></span><button class="btn" data-act="import-lots">' + esc(tr('csv.import')) + '</button>' +
+      '<button class="btn btn-primary" data-act="new-lot">Record a lot</button></div>' +
       (state.lots.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>Lot</th><th>Product</th><th>Dates</th><th>Judged against</th><th>Disposition</th><th>Summary</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<div class="empty card"><h3>No lots</h3><p>Record a lot with its test results, or paste a supplier certificate in review mode.</p></div>');
   }
@@ -1140,6 +1186,8 @@
           break;
         case 'new-lot':
           newLotModal(id); break;
+        case 'import-lots':
+          importLots(); break;
         case 'save-lot':
           (function () {
             var lotNumber = $('#nl-lot').value.trim();

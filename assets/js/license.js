@@ -50,13 +50,28 @@
     return format(PREFIX + b + checksum(b));
   }
   function enabled(cfg) { return !!(cfg || CONFIG).PAID_LAUNCH_ENABLED; }
-  /* Plan the app should use. Flag off: whatever the settings say (today's preview selector).
-     Flag on: Pro only with a valid key on this device, otherwise Free (sample workspace keeps its own plan). */
+  /* A workspace is the sample only when sample data was actually loaded: sample-data.js and sample-packs.js
+     save plan 'sample' together with demoLoaded: true. A first visit's default settings (store.js) also say
+     plan 'sample' but carry demoLoaded: false, so they are not the sample workspace. */
+  function isSampleWorkspace(settings) {
+    settings = settings || {};
+    return settings.plan === 'sample' && settings.demoLoaded === true;
+  }
+  /* Plan the app should use. Flag off: whatever the settings say (today's preview selector, unchanged).
+     Flag on: a valid key on this device always gives Pro (checked first); otherwise the loaded sample
+     workspace keeps its own plan; everything else, including a first visit, is Free. */
   function effectivePlan(settings, cfg) {
     cfg = cfg || CONFIG; settings = settings || {};
     if (!cfg.PAID_LAUNCH_ENABLED) return settings.plan || cfg.FREE_PLAN;
-    if (settings.plan === 'sample') return 'sample';
-    return isValid(settings.licenseKey) ? cfg.PRO_PLAN : cfg.FREE_PLAN;
+    if (isValid(settings.licenseKey)) return cfg.PRO_PLAN;
+    if (isSampleWorkspace(settings)) return 'sample';
+    return cfg.FREE_PLAN;
+  }
+  /* Plan to store next to a licence change (activate: Pro, remove: Free). The loaded sample keeps 'sample'. */
+  function planAfterLicenceChange(settings, licensed, cfg) {
+    cfg = cfg || CONFIG;
+    if (isSampleWorkspace(settings)) return 'sample';
+    return licensed ? cfg.PRO_PLAN : cfg.FREE_PLAN;
   }
   /* Limit check for adding one more record. Returns { allowed, limit, gated }.
      enforceWhenOff: whether the build already enforced limits before this patch (keeps old behaviour when the flag is off). */
@@ -69,5 +84,6 @@
   }
   function showBuyButton(cfg) { cfg = cfg || CONFIG; return !!cfg.PAID_LAUNCH_ENABLED && /^https:\/\//.test(cfg.CHECKOUT_URL || ''); }
   return { CONFIG: CONFIG, PREFIX: PREFIX, normalize: normalize, isValid: isValid, format: format, mask: mask, make: make,
-    enabled: enabled, effectivePlan: effectivePlan, canAdd: canAdd, showBuyButton: showBuyButton };
+    enabled: enabled, isSampleWorkspace: isSampleWorkspace, effectivePlan: effectivePlan,
+    planAfterLicenceChange: planAfterLicenceChange, canAdd: canAdd, showBuyButton: showBuyButton };
 }));

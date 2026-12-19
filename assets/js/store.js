@@ -125,6 +125,8 @@
         key: 'app',
         company: '',
         approver: '',
+        /* preview default (flag off: unlimited as before). With the paid launch on, license.js treats this as
+           Free because demoLoaded is false: only a loaded sample workspace is the sample. */
         plan: 'sample',
         startedAt: new Date().toISOString(),
         demoLoaded: false

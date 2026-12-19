@@ -334,6 +334,7 @@
     else html = '<div class="banner warn">Unknown page. <a href="#/dashboard">Back to the dashboard</a>.</div>';
 
     $('#view').innerHTML = html;
+    chipPlan(); /* plan chip follows licence/plan changes on every page, not only the dashboard */
     setActive(view);
     window.scrollTo(0, 0);
   }
@@ -1155,14 +1156,14 @@
             var input = $('#licence-key'); var key = input ? input.value : '';
             if (!L.isValid(key)) { toast('That licence key is not valid. Copy it again from your purchase.', true); return; }
             state.settings.licenseKey = L.normalize(key);
-            if (state.settings.plan !== 'sample') state.settings.plan = L.CONFIG.PRO_PLAN;
+            state.settings.plan = L.planAfterLicenceChange(state.settings, true);
             S.saveSettings(state.settings).then(function () { toast(L.CONFIG.PRO_LABEL + ' activated on this device'); render(); });
           })();
           break;
         case 'remove-licence':
           if (!window.confirm('Remove the licence from this device and go back to the Free limits?')) break;
           delete state.settings.licenseKey;
-          if (state.settings.plan !== 'sample') state.settings.plan = L.CONFIG.FREE_PLAN;
+          state.settings.plan = L.planAfterLicenceChange(state.settings, false);
           S.saveSettings(state.settings).then(function () { toast('Licence removed — back on Free'); render(); });
           break;
         case 'go-settings-licence':
@@ -1322,6 +1323,9 @@
             S.clearAll().then(function () {
               state.products = []; state.specs = []; state.customers = []; state.lots = []; state.dispositions = []; state.log = [];
               state.settings.company = ''; state.settings.approver = '';
+              /* an emptied workspace is no longer the sample workspace (keeps the Free limit once the paid launch is on) */
+              state.settings.demoLoaded = false; delete state.settings.samplePack;
+              if (paidLaunch() && state.settings.plan === 'sample') state.settings.plan = L.planAfterLicenceChange(state.settings, L.isValid(state.settings.licenseKey));
               return S.saveSettings(state.settings);
             }).then(function () { toast('Workspace cleared'); nav('dashboard'); render(); });
           })();
@@ -1423,7 +1427,10 @@
       if (!check.ok) { toast(check.problems[0], true); return; }
       var c = obj.counts || {};
       if (!window.confirm('Restore ' + (c.lots || 0) + ' lots and ' + (c.specs || 0) + ' specification versions from this backup? The current workspace is replaced.')) return;
+      var deviceKey = keptLicenceKey();
       S.importAll(obj, 'replace').then(function () {
+        return restoreLicenceKey(deviceKey);
+      }).then(function () {
         return boot();
       }).then(function () {
         toast('Backup restored');
@@ -1433,8 +1440,25 @@
     reader.readAsText(file);
   }
 
+  /* The licence belongs to this device, not to the data: loading a sample or restoring a backup keeps it. */
+  function keptLicenceKey() {
+    var k = state.settings && state.settings.licenseKey;
+    return (L && L.isValid(k)) ? k : '';
+  }
+  function restoreLicenceKey(key) {
+    if (!key) return Promise.resolve();
+    return S.getSettings().then(function (s) {
+      if (L.isValid(s.licenseKey)) return null;
+      s.licenseKey = key;
+      s.plan = L.planAfterLicenceChange(s, true);
+      return S.saveSettings(s);
+    });
+  }
+
   function loadSample(packId) {
     var w = (packId && CD.SamplePacks && CD.SamplePacks.has(packId)) ? CD.SamplePacks.build(packId) : Sample.build();
+    var deviceKey = keptLicenceKey();
+    if (deviceKey) w.settings.licenseKey = deviceKey;
     S.clearAll().then(function () {
       return Promise.all([
         S.putMany('products', w.products), S.putMany('specs', w.specs), S.putMany('customers', w.customers),

@@ -134,10 +134,11 @@
   }
 
   /* What Free and Solo include, as listed on the pricing cards of index.html (kept in sync by tests). */
-  var FREE_FEATURES = ['Every rule R1–R10, the COA and the rejection notice'];
-  var SOLO_FEATURES = ['Customer-specific limits', 'COA, rejection notice, audit pack', 'Review mode for received certificates', 'Audit log, JSON backup'];
+  var FREE_FEATURES = ['Every rule R1–R10, the COA, the rejection notice and the audit pack', 'Customer-specific limits, review mode, specification version diff', 'Audit log, printing, CSV export, JSON backup'];
+  /* 0022: the app only counts products and lots on Free; every feature works there, so Solo is sold on room, support and the key. */
+  var SOLO_FEATURES = ['Everything in Free, nothing locked', 'Priority email support', 'Licence key for your browsers, no account'];
 
-  /* 'Customer-specific limits' -> 'customer-specific limits', 'COA, …' stays; items joined with semicolons. */
+  /* 'Customer-specific limits, …' -> 'customer-specific limits, …', 'COA, …' stays; items joined with semicolons. */
   function joinList(items) {
     return (items || []).map(function (s) { return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }).join('; ');
   }

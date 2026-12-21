@@ -72,16 +72,69 @@
     return String(s).replace(/\{(\w+)\}/g, function (m, n) { return vars && vars[n] != null ? String(vars[n]) : m; });
   }
   function limitsText(lim) { return pt('paid.limits', '{a} products and {b} lots', { a: lim.products, b: lim.lots }); }
-  function upgradeModal(what) {
+  /* 0016: the Solo price in the reader's language, the same words as the first-run plan card (first-run.js
+     priceText + fr.price). English, or a price written another way, stays exactly as in license.js. */
+  function paidPrice() {
+    var F0 = CD.FirstRun;
+    return F0 && F0.priceText ? F0.priceText(L.CONFIG.PRO_PRICE, I18N ? function (k, v) { return I18N.t(k, v); } : null) : L.CONFIG.PRO_PRICE;
+  }
+  /* 0016: after printing from the loaded sample (flag on, no licence) one calm note per visit: the sample is
+     fictional and unlimited, what Free and Solo keep for your own records, and the two ways on. Printing itself
+     is never held up; a Free or licensed workspace never sees this. */
+  /* 0021: exporting from the sample (CSV or JSON) gets the same note in export words; one note per visit for
+     printing and exporting together. The file is written first; nothing is held up or counted. */
+  var samplePrintShown = false;
+  function samplePrintNote(kind) {
+    if (!paidLaunch() || samplePrintShown || currentPlan() !== 'sample' || L.isValid(state.settings.licenseKey)) return false;
+    samplePrintShown = true;
+    var label = L.CONFIG.PRO_LABEL;
+    var ex = kind === 'export';
+    var own = { free: limitsText(PLAN_LIMITS.free), label: label, price: paidPrice(), pro: limitsText(PLAN_LIMITS.solo) };
+    var body = '<p>' + esc(ex ? pt('paid.se.lead', 'You exported from the sample: the file holds the fictional records, not your own.') : pt('paid.sp.lead', 'You printed from the sample: fictional records that open without limits so all of it fits.')) + '</p>' +
+      '<p class="small muted">' + esc(ex ? pt('paid.se.own', 'Your own records export the same way. Free keeps {free}; {label} ({price}) keeps {pro}.', own) : pt('paid.sp.own', 'Your own records print the same way. Free keeps {free}; {label} ({price}) keeps {pro}.', own)) + ' ' +
+      esc(pt('paid.refund', 'Refunds within {days} days.', { days: 14 })) + '</p>';
+    var foot = (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener" data-sample-print="buy">' + esc(pt('paid.buy', 'Get {label}', { label: label })) + '</a>' : '') +
+      '<button class="btn" data-act="start-own">' + esc(pt('paid.sp.startOwn', 'Start my own, free')) + '</button>';
+    openModal(ex ? pt('paid.se.title', 'Exported from the sample') : pt('paid.sp.title', 'Printed from the sample'), body, foot);
+    return true;
+  }
+  /* 0021: links to the pricing section keep the language the reader is using (?lang=es / ?lang=fr). */
+  function pricingHref() {
+    var l = I18N && I18N.getLang ? I18N.getLang() : 'en';
+    return 'index.html' + (l && l !== 'en' ? '?lang=' + l : '') + '#pricing';
+  }
+  /* 0016: Start my own from the loaded sample asks about the sample, not about "every product"; both questions and
+     the message after it follow the language switcher. Start my own on Free says what Free keeps. */
+  function clearQuestion(act) {
+    return act === 'start-own' && state.settings.demoLoaded === true
+      ? pt('paid.startOwnConfirm', 'Clear the sample and start your own workspace? The fictional products, specifications and lots are removed.')
+      : pt('paid.clearConfirm', 'Remove every product, specification, lot, result and signature from this browser? Export a backup first.');
+  }
+  function clearedMessage(act) {
+    return act === 'start-own' && paidLaunch() && currentPlan() === 'free'
+      ? pt('paid.ownFree', 'Your own workspace is on Free: {limits}. Add your first product.', { limits: limitsText(PLAN_LIMITS.free) })
+      : pt('paid.cleared', 'Workspace cleared');
+  }
+  /* 0021: batch = { n, cap } when a CSV import has more ready rows than the plan has room for: the dialog gives
+     both numbers, says nothing was imported and how to stay on Free; the refund line and Compare plans follow
+     the reader's language as in CertLedger. Printing and exporting are never held up by the Free plan. */
+  function upgradeModal(what, batch) {
     var kind = what === 'product' ? 'products' : 'lots';
-    var body = '<p>' + esc(pt('paid.freeKeeps', 'The Free plan keeps {limits}.', { limits: limitsText(PLAN_LIMITS.free) })) + ' ' +
-      esc(pt('paid.reached.' + kind, kind === 'products' ? 'You have reached the product limit.' : 'You have reached the lot limit.')) + '</p>' +
-      '<p class="small muted">' + esc(pt('paid.raise', '{label} ({price}) raises it to {limits}.', { label: L.CONFIG.PRO_LABEL, price: L.CONFIG.PRO_PRICE, limits: limitsText(PLAN_LIMITS.solo) })) + ' ' +
+    var over = batch && batch.n > batch.cap;
+    var lead = over
+      ? esc(pt('paid.batch.count', 'Rows ready in this file: {n}. Room left on Free: {cap}. Nothing was imported.', { n: batch.n, cap: batch.cap })) + ' ' +
+        (batch.cap > 0 ? esc(pt('paid.batch.trim', 'To stay on Free, remove rows until no more than {cap} remain, then import again.', { cap: batch.cap }))
+          : esc(pt('paid.reached.' + kind, kind === 'products' ? 'You have reached the product limit.' : 'You have reached the lot limit.')))
+      : esc(pt('paid.reached.' + kind, kind === 'products' ? 'You have reached the product limit.' : 'You have reached the lot limit.'));
+    var body = '<p>' + esc(pt('paid.freeKeeps', 'The Free plan keeps {limits}.', { limits: limitsText(PLAN_LIMITS.free) })) + ' ' + lead + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.raise', '{label} ({price}) raises it to {limits}.', { label: L.CONFIG.PRO_LABEL, price: paidPrice(), limits: limitsText(PLAN_LIMITS.solo) })) + ' ' +
       esc(pt('paid.kept', 'Nothing you have recorded is deleted or locked: existing records stay editable, printable and exportable.')) + ' ' +
+      esc(pt('paid.refund', 'Refunds within {days} days.', { days: 14 })) + ' <a href="refund.html" target="_blank" rel="noopener">' + esc(pt('paid.refundLink', 'Refund policy')) + '</a>. ' +
       esc(pt('paid.bought', 'Already bought? Enter your licence key in Settings.')) + '</p>';
     var foot = (L.showBuyButton() ? '<a class="btn btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">' + esc(pt('paid.buy', 'Get {label}', { label: L.CONFIG.PRO_LABEL })) + '</a>' : '') +
-      '<button class="btn" data-act="go-settings-licence">' + esc(pt('paid.enterKey', 'Enter licence key')) + '</button>';
-    openModal(pt('paid.limit.title', 'Free plan limit reached'), body, foot);
+      '<button class="btn" data-act="go-settings-licence">' + esc(pt('paid.enterKey', 'Enter licence key')) + '</button>' +
+      '<a class="btn btn-ghost" href="' + pricingHref() + '" target="_blank" rel="noopener">' + esc(pt('paid.compare', 'Compare plans')) + '</a>';
+    openModal(over ? pt('paid.batch.title', 'More rows than the Free plan has room for') : pt('paid.limit.title', 'Free plan limit reached'), body, foot);
   }
   /* Dashboard note for a Free workspace at or over a limit (records kept from before the launch, or after a licence
      was removed). Flag off, a licence or the loaded sample: never shown. */
@@ -120,7 +173,7 @@
       ctx: ctx,
       templateName: 'coadesk-lots',
       capacity: lotCapacity(),
-      onLimit: function () { if (paidLaunch()) upgradeModal('lot'); else toast('This plan allows ' + limits().lots + ' lots.', true); },
+      onLimit: function (n, cap) { if (paidLaunch()) upgradeModal('lot', { n: n, cap: cap }); else toast('This plan allows ' + limits().lots + ' lots.', true); },
       toast: toast,
       onImport: function (records) {
         return records.reduce(function (p, l) { return p.then(function () { return save('lots', l); }); }, Promise.resolve())
@@ -148,6 +201,17 @@
       state.dispositions = rows[5];
       state.log = rows[6].sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
       state.ready = true;
+      /* 0017: the licence link in the key email (app.html#/activate?key=...) turns the plan on in one click, then the
+         address bar drops the key. Flag off, a licence already here, or a cut-short link: Settings opens, nothing saved. */
+      if (/^#\/activate/.test(location.hash || '')) {
+        var actKey = L ? L.keyFromHash(location.hash) : null;
+        if (history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#/settings');
+        else location.hash = '#/settings';
+        if (paidLaunch() && !L.isValid(state.settings.licenseKey)) {
+          if (actKey) return activateFromLink(actKey);
+          toast(pt('paid.link.bad', 'The licence link did not carry a whole key. Paste the key from your email into the box below.'), true);
+        }
+      }
       /* index.html "Try the sample" links to app.html#/try-sample (or #/try-sample/<pack>): an empty workspace gets the
          sample in one click. A workspace that already holds data is never replaced from a link. */
       if (/^#\/try-sample/.test(location.hash || '')) {
@@ -306,7 +370,7 @@
   function openModal(title, body, foot, wide) {
     $('#modal-root').innerHTML =
       '<div class="modal-backdrop" data-act="close-modal-bg"><div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
-      '<div class="modal-head"><h2>' + esc(title) + '</h2><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-act="close-modal">Close</button></div>' +
+      '<div class="modal-head"><h2>' + esc(title) + '</h2><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-act="close-modal">' + esc(pt('paid.close', 'Close')) + '</button></div>' +
       '<div class="modal-body">' + body + '</div>' +
       (foot ? '<div class="modal-foot">' + foot + '</div>' : '') +
       '</div></div>';
@@ -315,6 +379,7 @@
 
   /* ---------------------------------------------------------------- router */
 
+  function safeDecode(x) { try { return decodeURIComponent(x); } catch (e) { return x; } }
   function parseHash() {
     var h = String(location.hash || '').replace(/^#\/?/, '');
     var q = {};
@@ -322,7 +387,7 @@
     if (qi >= 0) {
       h.slice(qi + 1).split('&').forEach(function (kv) {
         var p = kv.split('=');
-        if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || '');
+        if (p[0]) q[safeDecode(p[0])] = safeDecode(p[1] || ''); /* 0024: a broken %-escape (#/settings?ref=50%) no longer stops the page */
       });
       h = h.slice(0, qi);
     }
@@ -932,37 +997,110 @@
   /* -------------------------------------------------------------- settings */
 
   /* Activate from the button or Enter in the key field; the message says what is wrong with a refused key. */
+  /* 0024: what was wrong, in the reader's language: a Gumroad code, I/O/0/1 typed by hand, part of the key missing,
+     extra letters, nothing like a key. A wrong letter in a key of the right shape keeps the message it always had. */
   function keyMessage(key) {
-    var why = L.keyProblem(key);
-    if (why === 'empty') return pt('paid.err.empty', 'Paste the licence key first.');
-    if (why === 'other-product') return pt('paid.err.other', 'That key is for another product. {product} keys start with {prefix}-.', { product: 'CoaDesk', prefix: L.PREFIX });
+    var d = L.keyDetail(key), v = { product: 'CoaDesk', prefix: L.PREFIX, have: d.have };
+    if (d.problem === 'empty') return pt('paid.err.empty', 'Paste the licence key first.');
+    if (d.problem === 'other-product') return pt('paid.err.other', 'That key is for another product. {product} keys start with {prefix}-.', v);
+    if (d.problem === 'gumroad') return pt('paid.err.gumroad', 'That looks like a code from Gumroad (an order code or a Gumroad licence), not your {product} key. Your key starts with {prefix}- and is in your purchase email.', v);
+    if (d.problem === 'letters') return pt('paid.err.letters', 'That key has the letter I or O or the digit 0 or 1, which keys never use, so it was probably typed by hand. Copy and paste it from your purchase email.', v);
+    if (d.problem === 'short') return pt('paid.err.short', 'Part of that key is missing: {have} of the 12 letters and digits after {prefix}- are there. Copy the whole key from your purchase email.', v);
+    if (d.problem === 'long') return pt('paid.err.long', 'That key is longer than a {product} key, which is {prefix}- and three groups of four. Copy only the key from your purchase email.', v);
+    if (d.problem === 'no-key') return pt('paid.err.nokey', 'There is no {product} key in what you pasted. The key starts with {prefix}- and is in your purchase email.', v);
     return pt('paid.err.typo', 'That licence key is not valid. Copy it again from your purchase.');
   }
   function licenceHelp() {
     return '<p class="small muted licence-help">' + esc(pt('paid.lost', 'Lost the key? It is in the email that came with your purchase. If you cannot find it, write to {email} from the address you bought with and we will send it again.', { email: 'haha4749@gmail.com' })) + '</p>' +
       '<p class="small muted licence-help">' + esc(pt('paid.device', 'The key is checked on this device only and is never sent anywhere. New computer or browser: paste the same key there and move your records with the JSON backup.')) + '</p>';
   }
-  function activateLicence() {
-    var input = $('#licence-key'); var key = input ? input.value : '';
-    if (!L.isValid(key)) { toast(keyMessage(key), true); return; }
+  /* 0017: a refused key opens the troubleshooting list; a key inside extra pasted text (the whole email line,
+     quotes, full-width letters) is picked out and used, so the buyer does not have to trim it by hand. */
+  var lastKeyTry = '';
+  function activateLicence(raw) {
+    var input = $('#licence-key'); var key = raw != null ? String(raw) : (input ? input.value : '');
+    var found = L.isValid(key) ? key : L.findKey(key);
+    if (!found) {
+      lastKeyTry = key;
+      var box = $('#licence-trouble'); if (box && box.setAttribute) box.setAttribute('open', '');
+      toast(keyMessage(key), true); return;
+    }
+    var picked = !L.isValid(key) && L.normalize(key).length !== 12; /* 0024: a key written without its prefix had no text around it */
+    lastKeyTry = '';
+    saveLicence(found).then(function () {
+      toast(picked ? pt('paid.fixed', '{label} activated on this device. The text around the key was left out.', { label: L.CONFIG.PRO_LABEL })
+        : pt('paid.activated', '{label} activated on this device', { label: L.CONFIG.PRO_LABEL }));
+      render();
+    });
+  }
+  /* One place stores a licence (the key box, Paste and activate, the licence link). */
+  function saveLicence(key) {
     state.settings.licenseKey = L.normalize(key);
     state.settings.plan = L.planAfterLicenceChange(state.settings, true);
-    S.saveSettings(state.settings).then(function () { toast(pt('paid.activated', '{label} activated on this device', { label: L.CONFIG.PRO_LABEL })); render(); });
+    return S.saveSettings(state.settings);
+  }
+  function activateFromLink(key) {
+    return saveLicence(key).then(function () {
+      toast(pt('paid.link.ok', '{label} activated on this device from your licence link.', { label: L.CONFIG.PRO_LABEL })); render();
+    });
+  }
+  /* 0017: copy a line for the buyer; where the browser does not allow it, show the text to copy by hand. */
+  function copyLicenceText(text, done) {
+    function byHand() { openModal(pt('paid.tr.copyFail', 'Copy this by hand'), '<pre class="licence-copy" style="white-space:pre-wrap">' + esc(text) + '</pre>', ''); }
+    var nav = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(function () { toast(done); }, byHand);
+    else byHand();
+  }
+  function appLink() { return String(location.href || location.pathname || '').split('#')[0] + '#/settings'; }
+  /* What support needs to answer in one reply. No records, no company name, only the last four characters of a key. */
+  function supportNote() {
+    var k = state.settings.licenseKey, tried = L.normalize(lastKeyTry);
+    var nav = typeof navigator !== 'undefined' ? navigator : {};
+    return ['CoaDesk licence check',
+      'Plan shown: ' + limits().label,
+      'Licence on this device: ' + (L.isValid(k) ? 'yes, key ends ' + L.normalize(k).slice(-4) : 'no'),
+      'Last key tried: ' + (tried ? 'ends ' + tried.slice(-4) + ', ' + tried.length + ' letters and digits, check: ' + (L.findKey(lastKeyTry) ? 'ok' : L.keyProblem(lastKeyTry)) : 'none'),
+      'Browser keeps data: ' + (S.available && S.available() ? 'yes' : 'no'),
+      'Language: ' + (I18N && I18N.getLang ? I18N.getLang() : 'en'),
+      'Browser: ' + String(nav.userAgent || 'unknown').slice(0, 160),
+      'Page: ' + String(location.pathname || ''),
+      /* 0019: the licence and records are kept for one site address, so support can see which one this is. */
+      'Site: ' + noteSite()].join('\n');
+  }
+  function noteSite() {
+    var m = /^([a-z][a-z0-9+.-]*:)\/\/([^\/?#]*)/i.exec(String(location.href || ''));
+    return m ? (m[1] + '//' + m[2]).toLowerCase() : 'unknown';
+  }
+  /* 0017: a browser that keeps nothing for this page (storage turned off) loses the licence when the page closes. */
+  function noStoreNote() {
+    return S.available && !S.available() ? '<p class="small licence-nostore">' + esc(pt('paid.tr.noStore', 'This browser is not keeping data for this page (a private window or site storage turned off): the licence and your records go away when the page closes.')) + '</p>' : '';
+  }
+  /* 0017: Settings, before a licence: the three usual reasons a key does not stick, each with a one-click way out. */
+  function licenceTrouble() {
+    var b = function (act, label) { return ' <button class="btn btn-sm" data-act="' + act + '">' + esc(label) + '</button>'; };
+    return '<details class="licence-trouble" id="licence-trouble"' + (lastKeyTry ? ' open' : '') + '><summary class="small">' + esc(pt('paid.tr.title', 'Key not working? One-click fixes')) + '</summary>' +
+      '<p class="small muted">' + esc(pt('paid.tr.paste', 'Copied the key from your email? Paste and activate in one step. The whole line from the email works too: the key is picked out of it.')) + b('licence-paste', pt('paid.tr.pasteBtn', 'Paste and activate')) + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.tr.typo', 'Typed it by hand? Keys start with {prefix}- and never use the letters I and O or the digits 0 and 1.', { prefix: L.PREFIX })) + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.tr.expiry', 'Worked before and refused now? Keys do not expire and are not tied to a date. Paste the same key again exactly as it is in the email.')) + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.tr.private', 'Licence gone after closing the window? A private (incognito) window forgets the key and your records when it closes. Open the app in a normal window and activate there.')) + b('licence-copy-link', pt('paid.tr.linkBtn', 'Copy the app link')) + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.tr.browser', 'Another browser or computer? Each browser keeps its own records and its own licence. Activate the same key there and move your records with the JSON backup.')) + b('export-json', pt('paid.tr.backupBtn', 'Back up (JSON)')) + '</p>' +
+      '<p class="small muted">' + esc(pt('paid.tr.stuck', 'Still stuck? Copy a short note about this browser (no records, only the last four characters of a key) and send it to {email}.', { email: 'haha4749@gmail.com' })) + b('licence-support-note', pt('paid.tr.noteBtn', 'Copy a support note')) + '</p>' +
+      '</details>';
   }
   function licenceBlock() {
     var key = state.settings.licenseKey;
     var on = L.isValid(key);
     var label = L.CONFIG.PRO_LABEL;
-    return '<div class="field" id="licence-block"><span>' + esc(pt('paid.plan', 'Plan')) + ': <b>' + esc(limits().label) + '</b></span>' +
+    return '<div class="field" id="licence-block"><span>' + esc(pt('paid.plan', 'Plan')) + esc(pt('paid.colon', ': ')) + '<b>' + esc(limits().label) + '</b></span>' +
       (on
         ? '<p class="small muted">' + esc(pt('paid.on', 'Licensed on this device (key {key}).', { key: L.mask(key) })) + '</p><button class="btn btn-sm" data-act="remove-licence">' + esc(pt('paid.remove', 'Remove licence')) + '</button>' +
           '<p class="small muted licence-help">' + esc(pt('paid.device', 'The key is checked on this device only and is never sent anywhere. New computer or browser: paste the same key there and move your records with the JSON backup.')) + '</p>'
         : '<p class="small muted">' + esc(pt('paid.free', 'Free keeps {limits}. Bought {label}? Paste the licence key from your purchase.', { limits: limitsText(PLAN_LIMITS.free), label: label })) + '</p>' +
-          '<div class="row tight"><input type="text" id="licence-key" placeholder="' + L.PREFIX + '-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="' + esc(pt('paid.enterKey', 'Enter licence key')) + '" style="max-width:240px">' +
+          '<div class="row tight"><input type="text" id="licence-key" placeholder="' + L.PREFIX + '-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="' + esc(pt('paid.enterKey', 'Enter licence key')) + '" style="max-width:240px">' +
           '<button class="btn btn-sm" data-act="activate-licence">' + esc(pt('paid.activate', 'Activate')) + '</button></div>' +
           (L.showBuyButton() ? '<p><a class="btn btn-sm btn-primary" href="' + esc(L.CONFIG.CHECKOUT_URL) + '" target="_blank" rel="noopener">' + esc(pt('paid.buy', 'Get {label}', { label: label })) + '</a></p>' : '') +
-          licenceHelp()) +
-      '</div>';
+          licenceHelp() + licenceTrouble()) +
+      noStoreNote() + '</div>';
   }
 
 
@@ -993,7 +1131,7 @@
       '<button class="btn btn-danger" data-act="clear-workspace">Clear this workspace</button></div>' +
       '<p class="field-hint" style="margin-top:10px">A backup contains every product, specification version, lot, result and signature. Keep it outside this browser: clearing site data removes everything.</p>' +
       '</div></div></div>' +
-      '<div class="banner demo" style="margin-top:14px"><div><b>What this build does not do.</b> No account, no sync, no licence check, no lab-file import (CSV and paste only), no white-label PDF. ' +
+      '<div class="banner demo" style="margin-top:14px"><div><b>What this build does not do.</b> No account, no sync, ' + (paidLaunch() ? 'no licence server (the licence key is checked on this device only)' : 'no licence check') + ', no lab-file import (CSV and paste only), no white-label PDF. ' +
       'Those are listed on the <a href="index.html#not-built">product page</a> as not built rather than implied.</div></div>';
   }
 
@@ -1279,6 +1417,20 @@
         case 'activate-licence':
           activateLicence();
           break;
+        case 'licence-paste': /* 0017: read the key from the clipboard and activate; no clipboard access = say how to paste */
+          (function () {
+            var nav = typeof navigator !== 'undefined' ? navigator : null;
+            var noRead = function () { var f = $('#licence-key'); if (f && f.focus) f.focus(); toast(pt('paid.tr.pasteFail', 'This browser did not let the page read the clipboard. Click the key box, press Ctrl+V (Cmd+V on a Mac), then Activate.'), true); };
+            if (!nav || !nav.clipboard || !nav.clipboard.readText) { noRead(); return; }
+            nav.clipboard.readText().then(function (t) { var f = $('#licence-key'); if (f) f.value = String(t || '').trim(); activateLicence(t); }, noRead);
+          })();
+          break;
+        case 'licence-copy-link':
+          copyLicenceText(appLink(), pt('paid.tr.linkCopied', 'App link copied. Paste it into a normal (not private) window.'));
+          break;
+        case 'licence-support-note':
+          copyLicenceText(supportNote(), pt('paid.tr.noteCopied', 'Support note copied. Paste it into your email.'));
+          break;
         case 'remove-licence':
           if (!window.confirm(pt('paid.removeConfirm', 'Remove the licence from this device and go back to the Free limits?'))) break;
           delete state.settings.licenseKey;
@@ -1420,6 +1572,7 @@
             S.exportAll().then(function (backup) {
               S.download('coadesk-backup-' + today() + '.json', JSON.stringify(backup, null, 2));
               toast('Backup written (' + backup.counts.lots + ' lots, ' + backup.counts.specs + ' spec versions)');
+              samplePrintNote('export');
             });
           })();
           break;
@@ -1434,6 +1587,7 @@
             }).join('\n');
             S.download('coadesk-audit-log-' + today() + '.csv', head + '\n' + body, 'text/csv');
             toast('Log exported');
+            samplePrintNote('export');
           })();
           break;
         case 'hide-first-run':
@@ -1443,7 +1597,8 @@
         case 'start-own': /* from the sample guide: same confirm and same licence handling as Clear this workspace */
         case 'clear-workspace':
           (function () {
-            if (!window.confirm('Remove every product, specification, lot, result and signature from this browser? Export a backup first.')) return;
+            if (act === 'start-own') closeModal();
+            if (!window.confirm(clearQuestion(act))) return;
             S.clearAll().then(function () {
               state.products = []; state.specs = []; state.customers = []; state.lots = []; state.dispositions = []; state.log = [];
               state.settings.company = ''; state.settings.approver = '';
@@ -1451,11 +1606,11 @@
               state.settings.demoLoaded = false; delete state.settings.samplePack;
               if (paidLaunch() && state.settings.plan === 'sample') state.settings.plan = L.planAfterLicenceChange(state.settings, L.isValid(state.settings.licenseKey));
               return S.saveSettings(state.settings);
-            }).then(function () { toast('Workspace cleared'); nav(act === 'start-own' ? 'products' : 'dashboard'); render(); });
+            }).then(function () { toast(clearedMessage(act)); nav(act === 'start-own' ? 'products' : 'dashboard'); render(); });
           })();
           break;
         case 'print':
-          window.print(); break;
+          window.print(); samplePrintNote(); break;
         case 'parse-review':
           parseReview(); break;
         case 'save-review':

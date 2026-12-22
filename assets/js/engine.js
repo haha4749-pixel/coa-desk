@@ -181,16 +181,39 @@
   // A limit is stored as the text the specification uses ("10.0", "0.5",
   // "1×10^5" is written "100000"), because the number alone loses the
   // precision the comparison has to use.
+  // Commas in a number as written. A single comma that is not a thousands
+  // group is a decimal comma, as the Official Journal and many European
+  // laboratories print it: "2,0" is 2.0 and "0,50" is 0.50. "1,000" and
+  // "12,500.5" keep the comma as a thousands separator, and "1.234,5" (point
+  // for thousands, comma for decimals) reads 1234.5. Returns the text with the
+  // number rewritten with a decimal point and whether a decimal comma was read.
+  E.normNumText = function (raw) {
+    var s = String(raw == null ? '' : raw);
+    if (s.indexOf(',') < 0) return { text: s, decimalComma: false };
+    var m = s.match(/\d[\d.,]*/);
+    if (!m) return { text: s, decimalComma: false };
+    var tok = m[0].replace(/[.,]+$/, '');
+    var lc = tok.lastIndexOf(','), ld = tok.lastIndexOf('.');
+    var out, dc = false;
+    if (lc < 0) return { text: s, decimalComma: false };
+    if (ld > lc) out = tok.replace(/,/g, '');
+    else if (ld >= 0) { out = tok.slice(0, lc).replace(/[.,]/g, '') + '.' + tok.slice(lc + 1); dc = true; }
+    else if (tok.indexOf(',') !== lc) out = tok.replace(/,/g, '');
+    else if (/^[1-9]\d{0,2},\d{3}$/.test(tok)) out = tok.replace(/,/g, '');
+    else { out = tok.replace(',', '.'); dc = true; }
+    return { text: s.slice(0, m.index) + out + s.slice(m.index + tok.length), decimalComma: dc };
+  };
+
   E.numOf = function (v) {
     if (v == null || v === '') return null;
-    var n = Number(String(v).replace(/[^0-9.eE+-]/g, ''));
+    var n = Number(E.normNumText(v).text.replace(/[^0-9.eE+-]/g, ''));
     return isFinite(n) ? n : null;
   };
 
   E.dpOf = function (v) {
     if (v == null || v === '') return null;
     if (typeof v === 'string') {
-      var s = v.trim();
+      var s = E.normNumText(v).text.trim();
       var i = s.indexOf('.');
       return i < 0 ? 0 : s.length - i - 1;
     }
@@ -202,7 +225,7 @@
     var n = E.numOf(v);
     if (n == null) return String(v);
     if (typeof v === 'string') {
-      var s = v.trim().replace(/^[≤≥<>]\s*/, '');
+      var s = E.normNumText(v).text.trim().replace(/^[≤≥<>]\s*/, '');
       var parts = s.split('.');
       var head = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return parts.length > 1 ? head + '.' + parts[1] : head;
@@ -230,6 +253,31 @@
     return Q_NONE;
   };
 
+  // The limit written after a "not detected": "ND (<0.5)", "ND <0.5 mg/kg",
+  // "Not detected (LOQ 0.5)", "n.d. [<0,5]". A limit of detection (LOD) is not
+  // read as the LOQ; anything else after the words is left alone.
+  function ndLimit(rest) {
+    var m = String(rest || '').match(/^[(\[]?\s*(?:[<≤]|(?:loq|lor|rl)\s*[:=]?\s*[<≤]?)\s*(\d[\d.,]*(?:[eE][+-]?\d+)?)\s*([^)\]]*?)\s*[)\]]?$/i);
+    if (!m) return null;
+    var nn = E.normNumText(m[1]);
+    var n = Number(nn.text.replace(/,/g, ''));
+    if (!isFinite(n)) return null;
+    return { loq: n, unit: m[2].trim(), decimalComma: nn.decimalComma };
+  }
+
+  function ndResult(s, text) {
+    var out = { value: null, qualifier: Q_ND, text: text };
+    var rest = s.replace(/^(?:n\.?\s?d\.?|not\s+detected|absent)/i, '').trim();
+    var lim = rest ? ndLimit(rest) : null;
+    if (lim) {
+      out.loq = lim.loq;
+      out.loqUnit = lim.unit;
+      out.loqText = rest;
+      if (lim.decimalComma) out.decimalComma = true;
+    }
+    return out;
+  }
+
   // Turns a cell like "<0.05" or "1.2e5" or "ND" into {value, qualifier, text}
   E.parseResultCell = function (text) {
     var s = String(text == null ? '' : text).trim();
@@ -237,28 +285,35 @@
     var q = Q_NONE;
     if (s.charAt(0) === '<' || s.charAt(0) === '≤') { q = Q_LT; s = s.slice(1).trim(); }
     else if (s.charAt(0) === '>' || s.charAt(0) === '≥') { q = Q_GT; s = s.slice(1).trim(); }
-    else if (/^nd\b/i.test(s)) { return { value: null, qualifier: Q_ND, text: text }; }
-    else if (/^n\.?d\.?\b/i.test(s)) { return { value: null, qualifier: Q_ND, text: text }; }
-    else if (/^not\s+detected/i.test(s) || /^absent/i.test(s)) { return { value: null, qualifier: Q_ND, text: text }; }
+    else if (/^nd\b/i.test(s)) { return ndResult(s, text); }
+    else if (/^n\.?d\.?\b/i.test(s)) { return ndResult(s, text); }
+    else if (/^not\s+detected/i.test(s) || /^absent/i.test(s)) { return ndResult(s, text); }
     else if (/^not\s+reported/i.test(s) || /^nr$/i.test(s) || /^n\/t/i.test(s)) { return { value: null, qualifier: Q_NR, text: text }; }
-    var cleaned = s.replace(/,/g, '').replace(/[^*0-9.eE+\-]/g, '');
+    var nn = E.normNumText(s);
+    var cleaned = nn.text.replace(/,/g, '').replace(/[^*0-9.eE+\-]/g, '');
     if (!cleaned || cleaned === '-' || cleaned === '+' || cleaned === '.') {
       return { value: null, qualifier: Q_NR, text: text };
     }
     var v = Number(cleaned);
     if (!isFinite(v)) return { value: null, qualifier: Q_NR, text: text };
-    return { value: v, qualifier: q, text: text };
+    var res = { value: v, qualifier: q, text: text };
+    if (nn.decimalComma) res.decimalComma = true;
+    return res;
   };
 
   E.normalizeResult = function (r) {
     r = r || {};
     var p = E.parseResultCell(r.value != null && r.value !== '' ? r.value : r.reported);
     var value = (r.value != null && r.value !== '') ? Number(r.value) : p.value;
+    // A value typed with a decimal comma ("2,0") is not a JavaScript number; use the parsed cell.
+    if (!isFinite(value) && typeof r.value === 'string' && p.decimalComma) value = p.value;
     if (!isFinite(value)) value = null;
     var qualifier = E.parseQualifier(r.qualifier) || p.qualifier || Q_NONE;
     if (qualifier === Q_NR) value = null;
-    var loq = (r.loq != null && r.loq !== '') ? Number(r.loq) : null;
+    var loq = (r.loq != null && r.loq !== '') ? Number(E.normNumText(r.loq).text.replace(/,/g, '').trim()) : null;
     if (!isFinite(loq)) loq = null;
+    var loqFromText = false;
+    if (loq == null && qualifier === Q_ND && p.loq != null) { loq = p.loq; loqFromText = true; }
     var present = (value != null) || qualifier === Q_LT || qualifier === Q_GT ||
                   qualifier === Q_ND || qualifier === Q_PRESENT;
     return {
@@ -268,6 +323,10 @@
       unit: r.unit == null ? '' : String(r.unit),
       method: r.method == null ? '' : String(r.method).trim(),
       loq: loq,
+      loqFromText: loqFromText,
+      loqUnit: loqFromText ? (p.loqUnit || '') : '',
+      loqText: loqFromText ? p.loqText : '',
+      decimalComma: !!p.decimalComma,
       note: r.note == null ? '' : String(r.note),
       text: r.text == null ? '' : String(r.text)
     };
@@ -443,6 +502,38 @@
         }
       }
     }
+
+    // ---- an LOQ written inside a "not detected" result: "ND (<0.5)"
+    if (r.loqFromText && loq != null) {
+      var lqUnit = r.loqUnit || r.unit;
+      if (lqUnit && p.unit && E.normUnit(lqUnit) !== E.normUnit(p.unit)) {
+        var lqc = (E.unitInfo(lqUnit) && E.unitInfo(p.unit)) ? E.convert(loq, lqUnit, p.unit) : { ok: false };
+        if (lqc.ok) {
+          note('R5', 'info', 'The LOQ written with the result (' + E.fmtNum(loq) + ' ' + lqUnit + ') is converted to ' +
+            E.fmtNum(lqc.value) + ' ' + p.unit + '.');
+          loq = lqc.value;
+        } else {
+          note('R5', 'hold', 'The LOQ written with the result (' + E.fmtNum(loq) + ' ' + lqUnit +
+            ') cannot be related to the specification unit (' + p.unit + ').');
+          loq = null;
+        }
+      }
+      if (loq != null) {
+        note('R4', 'info', 'LOQ read from the result as written ("' + r.loqText + '"): ' + E.fmtNum(loq) + (p.unit ? ' ' + p.unit : '') + '.');
+      }
+    }
+
+    // ---- decimal commas: say how the number was read
+    if (r.decimalComma) {
+      note('R2', 'info', 'The result is written with a decimal comma and read with a decimal point' +
+        (r.value != null ? ' (' + E.fmtNum(r.value) + ')' : '') + '.');
+    }
+    ['max', 'min'].forEach(function (k) {
+      if (typeof p[k] === 'string' && E.normNumText(p[k]).decimalComma) {
+        note('R2', 'info', 'The ' + (k === 'max' ? 'limit' : 'minimum') + ' "' + p[k].trim() + '" is written with a decimal comma and read as ' +
+          E.normNumText(p[k]).text.trim() + '.');
+      }
+    });
 
     var max = E.numOf(p.max), min = E.numOf(p.min), smax = E.numOf(p.supplierMax), smin = E.numOf(p.supplierMin);
 

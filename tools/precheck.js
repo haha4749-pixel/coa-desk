@@ -57,13 +57,46 @@
    * has a number with a unit ("0.02 mg/kg", "< 0.05 mg/kg"), or a bare number on a line whose unit is
    * printed in its own column or with the limit ("Moisture  %  ≤ 12.0  10.5", "≤ 12.0 %  10.5"), or on a pH line.
    */
+  // Table headings, whole cell: "Specification" | "Result" | "Conclusion".
+  var HEAD_SPEC = /^(?:(?:product |quality |acceptance )?(?:spec(?:ification)?s?|limits?|requirements?|criteria|standards?)|max(?:imum)?\.?|acceptance)(?:\s*(?:limits?|range|value))?(?:\s*\([^)]*\))?$/i;
+  var HEAD_RESULT = /^(?:test |analytical |analysis )?(?:results?|found|actual|observed|measured)(?:\s*values?)?(?:\s*\([^)]*\))?$/i;
+  var HEAD_VERDICT = /^(?:conclusions?|conformity|compliance|status|verdict|judge?ments?|assessment|evaluation|pass\s*\/\s*fail|remarks?)$/i;
+  function cellsOf(line) {
+    var sep = line.indexOf('|') >= 0 ? /\s*\|\s*/ : (line.indexOf('\t') >= 0 ? /[ ]*\t[ ]*/ : /\s{2,}/);
+    return line.trim().replace(/^\|\s*|\s*\|$/g, '').split(sep);
+  }
+  // Columns of a heading row that names both a limit and a result; null for any other line.
+  function headingOf(line) {
+    var cells = cellsOf(line), h = { n: cells.length, spec: -1, result: -1, verdict: false };
+    cells.forEach(function (c, i) {
+      c = c.trim();
+      if (h.spec < 0 && HEAD_SPEC.test(c)) h.spec = i;
+      else if (h.result < 0 && HEAD_RESULT.test(c)) h.result = i;
+      else if (HEAD_VERDICT.test(c)) h.verdict = true;
+    });
+    return h.spec >= 0 && h.result >= 0 ? h : null;
+  }
+
   function findResult(text) {
+    var head = null;
     var lines = String(text || '').split(/\r?\n/);
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
-      var rest = line;
+      var h = headingOf(line);
+      if (h) { head = h; continue; }
+      if (!line.trim()) { head = null; continue; }
+      var rest = line, limitUnit = false;
+      // Under a heading with a limit column and a result column, a "<10 cfu/g" in the limit column is the limit.
+      // Without that heading a "<" number stays a result, as laboratories print "< 0.05 mg/kg" next to "Pass".
+      if (head) {
+        var cells = cellsOf(line);
+        if (cells.length === head.n) {
+          if (new RegExp(UNIT, 'i').test(cells[head.spec])) limitUnit = true;
+          cells.splice(head.spec, 1);
+          rest = cells.join('  ');
+        }
+      }
       NOT_RESULT.forEach(function (re) { rest = rest.replace(re, ' '); });
-      var limitUnit = false;
       LIMIT_SPANS.forEach(function (re) {
         rest = rest.replace(re, function (m) { if (new RegExp(UNIT, 'i').test(m)) limitUnit = true; return ' '; });
       });

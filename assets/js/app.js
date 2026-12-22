@@ -1262,7 +1262,8 @@
     spec.parameters.forEach(function (p) {
       var r = E.findResult(lot, p.key) || {};
       var cell = '';
-      if (r.qualifier === 'nd') cell = 'ND';
+      if (typeof r.reported === 'string' && r.reported.trim()) cell = r.reported.trim();
+      else if (r.qualifier === 'nd') cell = 'ND';
       else if (r.qualifier === 'lt') cell = '<' + (r.value != null ? r.value : '');
       else if (r.qualifier === 'gt') cell = '>' + (r.value != null ? r.value : '');
       else if (r.value != null) cell = String(r.value);
@@ -1498,6 +1499,7 @@
               return {
                 key: m.param.key,
                 value: m.row.value,
+                reported: m.row.raw || '',
                 qualifier: m.row.qualifier || '',
                 unit: m.row.unit || m.param.unit || '',
                 method: m.row.method || '',
@@ -1664,7 +1666,7 @@
       lab: '', quantity: '', bestBefore: '', shipDate: '',
       results: mapping.filter(function (m) { return m.param; }).map(function (m) {
         return {
-          key: m.param.key, value: m.row.value, qualifier: m.row.qualifier || '',
+          key: m.param.key, value: m.row.value, reported: m.row.raw || '', qualifier: m.row.qualifier || '',
           unit: m.row.unit || m.param.unit || '', method: m.row.method || '',
           loq: m.row.loq, note: m.row.note || ''
         };

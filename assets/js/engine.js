@@ -61,6 +61,8 @@
     'mg/kg': { group: 'mass', factor: 1, label: 'mg/kg' },
     'ppm': { group: 'mass', factor: 1, label: 'ppm' },
     'µg/kg': { group: 'mass', factor: 0.001, label: 'µg/kg' },
+    'ng/g': { group: 'mass', factor: 0.001, label: 'ng/g' },
+    'µg/g': { group: 'mass', factor: 1, label: 'µg/g' },
     'ppb': { group: 'mass', factor: 0.001, label: 'ppb' },
     'g/kg': { group: 'mass', factor: 1000, label: 'g/kg' },
     'mg/g': { group: 'mass', factor: 1000, label: 'mg/g' },
@@ -81,6 +83,7 @@
     s = s.replace(/\s+/g, ' ');
     s = s.replace(/\^/g, '');
     if (s === 'ug/kg') s = 'µg/kg';
+    if (s === 'ug/g') s = 'µg/g';
     if (s === 'log10cfu/g' || s === 'logcfu/g') s = 'log10 cfu/g';
     if (s === 'g/100 g') s = 'g/100g';
     return s;
@@ -278,6 +281,91 @@
     return out;
   }
 
+  // Superscript digits, as in 1.2 × 10⁵, are read as an exponent.
+  var SUPERSCRIPT = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+
+  // Reads the number in a result cell, after any leading "<" or ">". A cell is
+  // read as one number: "1.2 × 10^5", "1.2 x 10^5" and "1.2×10⁵" are powers of
+  // ten, "4.8 ± 2.4" is a value with its uncertainty, a unit written after the
+  // number is kept, and words after it are noted. A cell with two or more
+  // numbers ("8 × 2", "2 to 3", "0.06 + 0.044", "1.2 x 105") or with words
+  // before the number ("approx. 5", "below 5") is not read: the numbers are
+  // never joined into one.
+  function readNumberText(s) {
+    var info = { value: null, extra: [], decimalComma: false };
+    var t = String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, function (m) {
+      return '^' + m.split('').map(function (c) { return SUPERSCRIPT[c]; }).join('');
+    }).replace(/[−–]/g, '-');
+    // a space used to group thousands: "120 000 CFU/g"
+    t = t.replace(/(^|[^\d.,])(\d{1,3})((?:[ \u00a0\u202f\u2009]\d{3})+)(?=$|[^\d])/g, function (m, pre, h, g) {
+      return pre + h + g.replace(/[ \u00a0\u202f\u2009]/g, '');
+    });
+    // a bracket naming an LOQ, LOD or reporting limit is not part of the value
+    t = t.replace(/[(\[]\s*(?:loq|lod|lor|rl|mdl|dl)\b[^)\]]*[)\]]/ig, function (m) { info.extra.push(m.trim()); return ' '; });
+    // the coverage factor written with an uncertainty: "(k=2)"
+    t = t.replace(/[(\[,;]?\s*\bk\s*=\s*\d+(?:[.,]\d+)?\s*[)\]]?/ig, function (m) {
+      info.coverage = m.replace(/^[(\[,;\s]+|[)\]\s]+$/g, ''); return ' ';
+    });
+    // a test portion: "/25 g", "per 25 g", "in 25 g"
+    t = t.replace(/(?:\/|\bper\b|\bin\b)\s*\d+(?:[.,]\d+)?\s*(?:g|ml)\b/ig, function (m) { info.extra.push(m.trim()); return ' '; });
+    // powers of ten: "1.2 x 10^5", "1.2 × 10^5", "1,2*10**5", "10^5"
+    t = t.replace(/(\d[\d.,]*)\s*[x×*·]\s*10\s*(?:\^|\*\*)\s*([+-]?\d{1,3})(?!\d)/ig, function (m, a, x) {
+      var nn = E.normNumText(a.replace(/[.,]+$/, ''));
+      if (nn.decimalComma) info.decimalComma = true;
+      info.power = m.trim();
+      return ' ' + nn.text.replace(/,/g, '') + 'e' + x + ' ';
+    });
+    t = t.replace(/(^|[^\d.,])10\s*(?:\^|\*\*)\s*([+-]?\d{1,3})(?!\d)/g, function (m, pre, x) {
+      info.power = m.slice(pre.length).trim();
+      return pre + ' 1e' + x + ' ';
+    });
+    var re = /[+-]?\d[\d.,]*(?:[eE][+-]?\d+)?/g, m, toks = [];
+    while ((m = re.exec(t))) {
+      var tok = m[0], start = m.index;
+      // a sign is read only at the start of the cell
+      if (/^[+-]/.test(tok) && t.slice(0, start).trim() !== '') { tok = tok.slice(1); start += 1; }
+      // digits inside a unit or a word (log10, g/100 g, CO2) are not a result
+      if (start > 0 && /[A-Za-zµμ\/]/.test(t.charAt(start - 1))) continue;
+      tok = tok.replace(/[.,]+$/, '');
+      toks.push({ text: tok, index: start, end: start + tok.length });
+    }
+    function num(k) {
+      var nn = E.normNumText(k.text);
+      if (nn.decimalComma) info.decimalComma = true;
+      return Number(nn.text.replace(/,/g, ''));
+    }
+    if (!toks.length) return info;
+    var before = t.slice(0, toks[0].index), after;
+    if (/[A-Za-z]/.test(before)) { info.unread = 'words'; return info; }
+    if (toks.length === 2 && /^\s*[(\[]?\s*(?:±|\+\s*\/\s*-|\+\s*-|u\s*[=:])\s*$/i.test(t.slice(toks[0].end, toks[1].index))) {
+      info.value = num(toks[0]);
+      var u = num(toks[1]);
+      after = t.slice(toks[1].end);
+      if (/^\s*%/.test(after)) {
+        info.uncertaintyText = '± ' + toks[1].text + ' %';
+        u = info.value * u / 100;
+        after = after.replace(/^\s*%/, '');
+      } else info.uncertaintyText = '± ' + toks[1].text;
+      info.uncertainty = Math.abs(u);
+    } else if (toks.length > 1) {
+      info.unread = 'multi';
+      return info;
+    } else {
+      info.value = num(toks[0]);
+      after = t.slice(toks[0].end);
+    }
+    // a unit written right after the number
+    var words = after.replace(/[()\[\]]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    for (var k = Math.min(3, words.length); k > 0; k--) {
+      var cand = words.slice(0, k).join(' ').replace(/[.,;:]+$/, '');
+      if (E.unitInfo(cand)) { info.cellUnit = cand; words = words.slice(k); break; }
+    }
+    var rest = (before + ' ' + words.join(' ')).replace(/[()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (rest) info.extra.unshift(rest);
+    if (/gliadin/i.test(String(s))) info.gliadin = true;
+    return info;
+  }
+
   // Turns a cell like "<0.05" or "1.2e5" or "ND" into {value, qualifier, text}
   E.parseResultCell = function (text) {
     var s = String(text == null ? '' : text).trim();
@@ -289,24 +377,36 @@
     else if (/^n\.?d\.?\b/i.test(s)) { return ndResult(s, text); }
     else if (/^not\s+detected/i.test(s) || /^absent/i.test(s)) { return ndResult(s, text); }
     else if (/^not\s+reported/i.test(s) || /^nr$/i.test(s) || /^n\/t/i.test(s)) { return { value: null, qualifier: Q_NR, text: text }; }
-    var nn = E.normNumText(s);
-    var cleaned = nn.text.replace(/,/g, '').replace(/[^*0-9.eE+\-]/g, '');
-    if (!cleaned || cleaned === '-' || cleaned === '+' || cleaned === '.') {
-      return { value: null, qualifier: Q_NR, text: text };
+    var rd = readNumberText(s);
+    if (rd.value == null || !isFinite(rd.value)) {
+      var nr = { value: null, qualifier: Q_NR, text: text };
+      if (rd.unread) nr.unread = rd.unread;
+      return nr;
     }
-    var v = Number(cleaned);
-    if (!isFinite(v)) return { value: null, qualifier: Q_NR, text: text };
-    var res = { value: v, qualifier: q, text: text };
-    if (nn.decimalComma) res.decimalComma = true;
+    var res = { value: rd.value, qualifier: q, text: text };
+    if (rd.decimalComma) res.decimalComma = true;
+    if (rd.power) res.power = rd.power;
+    if (rd.uncertainty != null) {
+      res.uncertainty = rd.uncertainty;
+      res.uncertaintyText = rd.uncertaintyText + (rd.coverage ? ', ' + rd.coverage : '');
+    }
+    if (rd.cellUnit) res.cellUnit = rd.cellUnit;
+    if (rd.extra.length) res.extra = rd.extra.join('; ');
+    if (rd.gliadin) res.gliadin = true;
     return res;
   };
 
   E.normalizeResult = function (r) {
     r = r || {};
-    var p = E.parseResultCell(r.value != null && r.value !== '' ? r.value : r.reported);
+    // The text as the certificate printed it ("reported", kept by the paste
+    // screens) is read for how the number was written; a stored number stays the value.
+    var hasReported = r.reported != null && String(r.reported).trim() !== '';
+    var src = (hasReported && typeof r.value !== 'string') ? r.reported :
+      ((r.value != null && r.value !== '') ? r.value : r.reported);
+    var p = E.parseResultCell(src);
     var value = (r.value != null && r.value !== '') ? Number(r.value) : p.value;
-    // A value typed with a decimal comma ("2,0") is not a JavaScript number; use the parsed cell.
-    if (!isFinite(value) && typeof r.value === 'string' && p.decimalComma) value = p.value;
+    // A value typed as text ("2,0", "1.2 x 10^5", "16 (as gluten)") is not a JavaScript number; use the parsed cell.
+    if (!isFinite(value) && typeof r.value === 'string') value = p.value;
     if (!isFinite(value)) value = null;
     var qualifier = E.parseQualifier(r.qualifier) || p.qualifier || Q_NONE;
     if (qualifier === Q_NR) value = null;
@@ -316,11 +416,24 @@
     if (loq == null && qualifier === Q_ND && p.loq != null) { loq = p.loq; loqFromText = true; }
     var present = (value != null) || qualifier === Q_LT || qualifier === Q_GT ||
                   qualifier === Q_ND || qualifier === Q_PRESENT;
+    var unitGiven = r.unit == null ? '' : String(r.unit);
+    var cellUnit = (value != null && p.cellUnit) ? p.cellUnit : '';
+    var unitConflict = !!(cellUnit && unitGiven.trim() && E.normUnit(cellUnit) !== E.normUnit(unitGiven));
     return {
       present: present,
       value: value,
       qualifier: qualifier,
-      unit: r.unit == null ? '' : String(r.unit),
+      unit: unitGiven.trim() ? unitGiven : cellUnit,
+      cellUnit: cellUnit,
+      unitFromCell: !!(cellUnit && !unitGiven.trim()),
+      unitConflict: unitConflict,
+      reportedText: src == null ? '' : String(src).trim(),
+      unread: (!present && p.unread) ? p.unread : '',
+      power: (value != null && p.power) ? p.power : '',
+      uncertainty: (value != null && p.uncertainty != null) ? p.uncertainty : null,
+      uncertaintyText: (value != null && p.uncertaintyText) ? p.uncertaintyText : '',
+      extra: (value != null && p.extra) ? p.extra : '',
+      gliadin: !!(value != null && p.gliadin),
       method: r.method == null ? '' : String(r.method).trim(),
       loq: loq,
       loqFromText: loqFromText,
@@ -433,13 +546,16 @@
 
     // ---- R1: blank
     if (!r.present) {
+      var unreadText = r.unread === 'multi' ?
+        'The result "' + r.reportedText + '" holds more than one number, so it is not read as a value: a range, a sum, a product or a second reading is not calculated, and the numbers are not joined. Enter the single reported value.' :
+        (r.unread === 'words' ? 'The result "' + r.reportedText + '" has words before the number, so it is not read as a value. Enter the number alone, with "<" or ">" if the certificate prints one, and keep the words in the note.' : '');
       if (p.required === false) {
-        note('R1', 'info', 'No result reported. This parameter is marked optional in the specification, so it does not hold the lot.');
+        note('R1', 'info', (unreadText ? unreadText + ' ' : 'No result reported. ') + 'This parameter is marked optional in the specification, so it does not hold the lot.');
         out.verdict = 'NOT REPORTED';
         out.mode = 'optional';
         return out;
       }
-      note('R1', 'fail', 'No result reported. A blank is not a pass.');
+      note('R1', 'fail', unreadText ? unreadText + ' An unread result is not a pass.' : 'No result reported. A blank is not a pass.');
       out.verdict = 'NOT REPORTED';
       return out;
     }
@@ -469,7 +585,11 @@
     var unitOk = true;
     var numeric = value != null;
 
-    if (numeric) {
+    if (numeric && r.unitConflict) {
+      note('R5', 'hold', 'The result is written with ' + r.cellUnit + ' but the unit recorded for it is ' + r.unit + '. Comparison stopped; correct one of them.');
+      unitOk = false;
+    } else if (numeric) {
+      if (r.unitFromCell) note('R5', 'info', 'Unit ' + r.cellUnit + ' read from the result as written.');
       if (!p.unit) {
         // The specification records no unit (pH, enzyme numbers). Values are
         // compared as recorded; a unit on the result is only a note.
@@ -528,6 +648,15 @@
       note('R2', 'info', 'The result is written with a decimal comma and read with a decimal point' +
         (r.value != null ? ' (' + E.fmtNum(r.value) + ')' : '') + '.');
     }
+    if (r.power && r.value != null) {
+      note('R2', 'info', 'The result "' + r.power + '" is read as a power of ten: ' + E.fmtNum(r.value) + (r.unit ? ' ' + r.unit : '') + '.');
+    }
+    if (r.extra && r.value != null) {
+      note('R2', 'info', 'Read ' + E.fmtNum(r.value) + ' from "' + r.reportedText + '". The rest of the text ("' + r.extra + '") is not checked.');
+    }
+    if (r.gliadin && !/gliadin/i.test(String(p.label || '') + ' ' + String(p.key || '') + ' ' + String(p.unit || ''))) {
+      note('R5', 'hold', 'The result is stated as gliadin ("' + r.reportedText + '"). Gluten is gliadin × 2 under Codex Standard 118-1979; enter the gluten figure, or record the limit as gliadin, before judging.');
+    }
     ['max', 'min'].forEach(function (k) {
       if (typeof p[k] === 'string' && E.normNumText(p[k]).decimalComma) {
         note('R2', 'info', 'The ' + (k === 'max' ? 'limit' : 'minimum') + ' "' + p[k].trim() + '" is written with a decimal comma and read as ' +
@@ -583,6 +712,25 @@
             ' decimal' + (dp === 1 ? '' : 's') + '. Treated as within the limit.');
         } else {
           note('R2', 'info', 'Above the minimum ' + E.limitText(p) + ' (compared at ' + dp + ' decimal' + (dp === 1 ? '' : 's') + ').');
+        }
+      }
+    }
+
+    // ---- an uncertainty written with the result: "4.8 ± 2.4"
+    if (r.uncertainty != null && cmpValue != null) {
+      var uCmp = r.uncertainty;
+      if (converted) uCmp = converted.factor != null ? r.uncertainty * converted.factor : null;
+      note('R2', 'info', 'The result is written with its uncertainty (' + r.uncertaintyText + '). The reported value ' + E.fmtNum(r.value) +
+        ' is compared with the limit; the uncertainty is not added or subtracted.');
+      if (unitOk && uCmp != null && r.qualifier !== Q_LT && r.qualifier !== Q_GT) {
+        var hi = E.round(cmpValue + uCmp, dp), lo = E.round(cmpValue - uCmp, dp);
+        if (max != null && !(rounded > max && !close(rounded, max)) && hi > max && !close(hi, max)) {
+          note('R2', 'warn', 'The value plus its uncertainty (' + E.fmtNum(cmpValue + uCmp) + ' ' + p.unit + ') is above the limit ' + E.limitText(p) +
+            '. The result is not clearly inside the limit; record how your procedure treats measurement uncertainty.');
+        }
+        if (min != null && !(rounded < min && !close(rounded, min)) && lo < min && !close(lo, min)) {
+          note('R2', 'warn', 'The value minus its uncertainty (' + E.fmtNum(cmpValue - uCmp) + ' ' + p.unit + ') is below the minimum ' + E.limitText(p) +
+            '. The result is not clearly inside the limit; record how your procedure treats measurement uncertainty.');
         }
       }
     }
@@ -948,7 +1096,7 @@
         label: label,
         value: parsed.value,
         qualifier: parsed.qualifier,
-        unit: idx.unit >= 0 ? (f[idx.unit] || '').trim() : '',
+        unit: (idx.unit >= 0 ? (f[idx.unit] || '').trim() : '') || (parsed.value != null && parsed.cellUnit ? parsed.cellUnit : ''),
         method: idx.method >= 0 ? (f[idx.method] || '').trim() : '',
         loq: idx.loq >= 0 && String(f[idx.loq] || '').trim() !== '' ? Number(String(f[idx.loq]).replace(/[^0-9.eE+-]/g, '')) : null,
         note: idx.note >= 0 ? (f[idx.note] || '').trim() : '',

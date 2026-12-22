@@ -4,7 +4,8 @@
  * Six presence checks on pasted certificate text. No network, no model: regular
  * expressions only, so the same text always gives the same answer. It does not
  * judge values — it says whether the certificate carries what a receiving site
- * needs before a value can be judged at all.
+ * needs before a value can be judged at all. A number in the limit column is not
+ * counted as a result: "NMT 0.1 mg/kg — Complies" is a limit and a conclusion.
  */
 (function (root) {
   'use strict';
@@ -16,7 +17,27 @@
   var SPEC_VERSION = /(?:\bv(?:er)?\.?\s*\d+|\brev(?:ision)?\.?\s*\d+|\bissue\s*\d+|\beffective\s+(?:date\s+)?\d{4}|\bupdated?\s+\d{4}|\b20\d{2}-\d{2}-\d{2}\b)/i;
   var METHOD = /(?:\b(?:iso|aoac|usp|en|din|astm|fcc|gb|ks|ip|nmkl|bam|jecfa)\b\s*[-– ]?\s*\d{2,}|\bmethod\s*[:#]|\bHPLC\b|\bGC[-\s]?MS\b|\bLC[-\s]?MS\b|\bICP[-\s]?MS\b|\btitrimetric\b|\bphotometric\b|\brefractometric\b)/i;
   var LIMIT = /(?:≤|≥|<=|>=|\bNMT\b|\bNLT\b|not more than|not less than|\bmax(?:imum)?\.?\b|\bmin(?:imum)?\.?\b|\blimit\b|\bacceptance\b)/i;
-  var NUMBER_UNIT = /-?\d+(?:[.,]\d+)?(?:\s*[eE]\s*[+-]?\d+)?\s*(?:%|cfu\s*\/?\s*g|cfu\s*\/?\s*ml|mpn\s*\/?\s*g|log\s*10?|mg\s*\/\s*kg|µg\s*\/\s*kg|ug\s*\/\s*kg|mg\s*\/\s*g|g\s*\/\s*100\s?g|ppm|ppb|meq\s*\/\s*kg|iu\s*\/\s*g|ml|dn)\b/i;
+  // Units a result is printed in. A unit must not run on into a letter or digit ("10 %" counts, "10 mgx" does not).
+  var UNIT = '(?:%|cfu\\s*\\/?\\s*(?:\\d+\\s*)?(?:g|ml)|mpn\\s*\\/?\\s*(?:100\\s*)?(?:g|ml)|log\\s*(?:10)?(?:\\s*cfu\\s*\\/?\\s*g)?|mg\\s*\\/\\s*(?:kg|100\\s?g|g|l)|[µμu]g\\s*\\/\\s*(?:kg|g|l)|ng\\s*\\/\\s*(?:kg|g)|g\\s*\\/\\s*(?:100\\s?g|kg|l)|ppm|ppb|meq\\s*\\/\\s*kg|iu\\s*\\/\\s*g|ml|dn)(?![a-z0-9µμ])';
+  // A number as certificates print it: 9.4, 0,05, 100,000, 1.2 x 10^5, 1.2 × 10⁵, 1.2E+5.
+  var NUM = '\\d+(?:[.,]\\d+)*(?:\\s*[x×*]\\s*10\\s*(?:\\^\\s*[-−]?\\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)|\\s*[eE]\\s*[+-]?\\d+)?';
+  var NUMBER_UNIT = new RegExp('-?' + NUM + '\\s*' + UNIT, 'i');
+  // The limit column: a comparison word or sign with its number (and unit), "10.0 % max", or a range "4.0 – 5.0 %".
+  var COMPARE = '(?:≤|≥|<=|>=|=<|=>|\\bNMT\\b|\\bNLT\\b|\\bnot\\s+more\\s+than\\b|\\bnot\\s+less\\s+than\\b|\\bless\\s+than\\s+or\\s+equal\\s+to\\b|\\bat\\s+(?:most|least)\\b|\\bup\\s+to\\b|\\bmax(?:imum)?\\b\\.?|\\bmin(?:imum)?\\b\\.?)';
+  var LIMIT_SPANS = [
+    new RegExp(COMPARE + '\\s*[:=]?\\s*' + NUM + '(?:\\s*' + UNIT + ')?', 'gi'),
+    new RegExp(NUM + '(?:\\s*' + UNIT + ')?\\s*(?:max(?:imum)?|min(?:imum)?)\\b\\.?', 'gi'),
+    new RegExp(NUM + '(?:\\s*' + UNIT + ')?\\s*(?:-|–|—|~|\\bto\\b)\\s*' + NUM + '(?:\\s*' + UNIT + ')?', 'gi')
+  ];
+  // Method references and dates carry numbers that are not results.
+  var NOT_RESULT = [
+    /\b(?:iso|aoac|usp|en|din|astm|fcc|gb|ks|ip|nmkl|bam|jecfa|afnor|aocs|aacc|icumsa)\b\s*[-– ]?\s*[\w.:\-\/]*\d[\w.:\-\/]*/gi,
+    /\bph\.?\s*eur\.?\s*[\d.]+/gi, /\busp\s*<\d+>/gi, /\b(?:sop|wi|qc|qa)[-\s]?\d[\w.\-\/]*/gi,
+    /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}\b|\b\d{1,2}[\s\-]+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s\-]+\d{2,4}\b/gi
+  ];
+  var UNIT_TOKEN = new RegExp('(?:^|[\\s|(\\[])' + UNIT + '(?=$|[\\s|)\\]])', 'i');
+  var BARE_NUMBER = /(?:^|[\s|(:])[<>]?\s*\d+(?:[.,]\d+)?(?:\s*[x×*]\s*10\s*(?:\^\s*[-−]?\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)|[eE][+-]?\d+)?(?=$|[\s|);])/;
+  var PH_LINE = /^\s*(?:ph|ph value|ph \(\d+\s*%\))\b/i;
   var CONCLUSION_ONLY = /\b(?:conforms?|complies?|compliance|pass(?:es)?|within specification|satisfactory|OK)\b/i;
 
   function snippet(text, re) {
@@ -28,6 +49,28 @@
     if (lineEnd < 0) lineEnd = text.length;
     var line = text.slice(lineStart, lineEnd).trim();
     return line.length > 110 ? line.slice(0, 107) + '…' : line;
+  }
+
+  /*
+   * Finds a measured result, line by line. The limit column is taken out first, because "NMT 0.1 mg/kg"
+   * next to "Complies" is a limit and a conclusion, not a result. What is left counts as a result when it
+   * has a number with a unit ("0.02 mg/kg", "< 0.05 mg/kg"), or a bare number on a line whose unit is
+   * printed in its own column or with the limit ("Moisture  %  ≤ 12.0  10.5", "≤ 12.0 %  10.5"), or on a pH line.
+   */
+  function findResult(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var rest = line;
+      NOT_RESULT.forEach(function (re) { rest = rest.replace(re, ' '); });
+      var limitUnit = false;
+      LIMIT_SPANS.forEach(function (re) {
+        rest = rest.replace(re, function (m) { if (new RegExp(UNIT, 'i').test(m)) limitUnit = true; return ' '; });
+      });
+      if (NUMBER_UNIT.test(rest)) return { ok: true, line: line };
+      if ((limitUnit || UNIT_TOKEN.test(rest) || PH_LINE.test(line)) && BARE_NUMBER.test(rest)) return { ok: true, line: line };
+    }
+    return { ok: false, line: '' };
   }
 
   var ITEMS = [
@@ -62,7 +105,9 @@
     },
     {
       id: 'result', label: 'Numeric result with a unit',
-      re: NUMBER_UNIT,
+      re: null,
+      test: function (text) { return findResult(text).ok; },
+      snippetFor: function (text) { var l = findResult(text).line.trim(); return l.length > 110 ? l.slice(0, 107) + '…' : l; },
       why: '"Conforms" is a conclusion, not a measurement. The receiving site has to apply its own limit, which it can only do with the number and the unit.',
       ask: 'Report each result as a number with its unit (or ND / < LOQ with the LOQ value and unit).'
     },
@@ -91,7 +136,7 @@
     });
     var found = items.filter(function (i) { return i.ok; }).length;
     var conclusionLines = (t.match(new RegExp(CONCLUSION_ONLY.source, 'gi')) || []).length;
-    var hasNumbers = NUMBER_UNIT.test(t);
+    var hasNumbers = findResult(t).ok;
     return {
       items: items,
       found: found,
@@ -134,6 +179,8 @@
     ['Laboratory', 'In-house lab or the external laboratory name and accreditation number.'],
     ['Approval', 'Name of the responsible person, signature, and date of issue.']
   ];
+
+  P.findResult = findResult;
 
   root.CDP = P;
   if (typeof module !== 'undefined' && module.exports) module.exports = P;

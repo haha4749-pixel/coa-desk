@@ -288,7 +288,7 @@
   // read as one number: "1.2 × 10^5", "1.2 x 10^5" and "1.2×10⁵" are powers of
   // ten, "4.8 ± 2.4" is a value with its uncertainty, a unit written after the
   // number is kept, and words after it are noted. A cell with two or more
-  // numbers ("8 × 2", "2 to 3", "0.06 + 0.044", "1.2 x 105") or with words
+  // numbers ("8 × 2", "2 to 3", "0.06 + 0.044", "1.2 x 105", "10x20") or with words
   // before the number ("approx. 5", "below 5") is not read: the numbers are
   // never joined into one.
   function readNumberText(s) {
@@ -318,6 +318,12 @@
     t = t.replace(/(^|[^\d.,])10\s*(?:\^|\*\*)\s*([+-]?\d{1,3})(?!\d)/g, function (m, pre, x) {
       info.power = m.slice(pre.length).trim();
       return pre + ' 1e' + x + ' ';
+    });
+    // a letter x between two numbers, with or without spaces ("10x20", "1.2x105"
+    // with a lost superscript), is a multiplication sign and not a unit or a
+    // word, so the cell holds two numbers and is not read
+    t = t.replace(/(^|[^A-Za-zµμ\d.,\/])(\d[\d.,]*)\s*[xX](?=\s*\d)/g, function (m, pre, a) {
+      return pre + a + ' × ';
     });
     var re = /[+-]?\d[\d.,]*(?:[eE][+-]?\d+)?/g, m, toks = [];
     while ((m = re.exec(t))) {

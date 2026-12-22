@@ -1381,6 +1381,7 @@
       '<tbody>' + params.map(specRow).join('') + '</tbody></table></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn btn-sm" data-act="add-param">Add parameter</button>' +
       '<span class="small muted">Limits are kept as written: <span class="mono">10.0</span> compares at one decimal, <span class="mono">10</span> at none. ' +
+      '<span class="mono">35</span> allows a result of exactly 35; <span class="mono">&lt;35</span> does not. ' +
       'The supplier column is the limit printed on your own COA — it is what R3 compares the customer limit with.</span></div>' +
       '<div id="sp-msg" style="margin-top:8px"></div>',
       '<button class="btn" data-act="close-modal">Cancel</button><span class="spacer"></span>' +

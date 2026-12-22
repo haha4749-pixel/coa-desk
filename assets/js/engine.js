@@ -207,16 +207,51 @@
     return { text: s.slice(0, m.index) + out + s.slice(m.index + tok.length), decimalComma: dc };
   };
 
+  // One number out of a limit or LOQ cell: "35", "<35", "NMT 35 ppm", "10 cfu/25 g",
+  // "100 000", "1 × 10^5", "−18". A cell that holds a range or several numbers
+  // ("5 to 10", "n=5 c=2 m=100") is not one limit and gives null; its digits are never joined.
+  var LIMIT_LEAD = /^\s*(?:(?:[≤≥<>=~:]|max(?:imum)?\b\.?|min(?:imum)?\b\.?|nmt\b|nlt\b|limit\b|loq\b|not\s+(?:more|less)\s+than\b|(?:less|lower|more|greater|higher)\s+than(?:\s+or\s+equal\s+to)?\b|below\b|under\b|above\b|over\b|up\s+to\b|at\s+(?:most|least)\b)\s*)*/i;
+  function readNumber(v) {
+    var s = E.normNumText(v).text.replace(LIMIT_LEAD, '').replace(/^[−–]\s*(?=[\d.])/, '-').trim();
+    var m = s.match(/^([-+]?)(\d{1,3}(?: \d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d*)?|\.\d+)(e[-+]?\d+)?/i);
+    if (!m) return null;
+    var rest = s.slice(m[0].length), num = m[2].replace(/ /g, ''), pow = m[3] || '';
+    var p = pow ? null : rest.match(/^\s*(?:[x×*·]\s*10\s*)(?:\^\s*)?([-−+]?\d+)/i) || (num === '10' ? rest.match(/^\s*\^\s*([-−+]?\d+)/) : null);
+    if (p) {
+      if (num === '10' && /^\s*\^/.test(p[0])) num = '1';
+      pow = 'e' + p[1].replace('−', '-');
+      rest = rest.slice(p[0].length);
+    }
+    rest = rest.replace(/log\s*10/ig, 'log').replace(/\/\s*(?:10|25|50|100|375)\s*(?=(?:g|ml|cm)\b)/ig, '/').replace(/cm2\b/ig, 'cm');
+    if (/\d/.test(rest)) return null;
+    var n = Number(m[1] + num + pow);
+    return isFinite(n) ? { value: n, text: num, power: pow !== '' } : null;
+  }
+
   E.numOf = function (v) {
     if (v == null || v === '') return null;
-    var n = Number(E.normNumText(v).text.replace(/[^0-9.eE+-]/g, ''));
-    return isFinite(n) ? n : null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var r = readNumber(v);
+    return r ? r.value : null;
+  };
+
+  // A limit cell with text that is not one limit: a range, several numbers, or a sign that points the other way.
+  E.limitProblem = function (v, side) {
+    if (typeof v !== 'string' || !v.trim()) return '';
+    if (E.numOf(v) == null) return 'is not one number';
+    var up = /^\s*(?:[>≥]|min\b|minimum\b|nlt\b|not\s+less\b|more\s+than\b|greater\s+than\b|higher\s+than\b|above\b|over\b|at\s+least\b)/i.test(v);
+    var down = /^\s*(?:[<≤]|max\b|maximum\b|nmt\b|not\s+more\b|less\s+than\b|lower\s+than\b|below\b|under\b|up\s+to\b|at\s+most\b)/i.test(v);
+    if (side === 'max' && up) return 'is written as a minimum';
+    if (side === 'min' && down) return 'is written as a maximum';
+    return '';
   };
 
   E.dpOf = function (v) {
     if (v == null || v === '') return null;
     if (typeof v === 'string') {
-      var s = E.normNumText(v).text.trim();
+      var rd = readNumber(v);
+      if (rd && rd.power) return E.decimals(rd.value);
+      var s = rd ? rd.text : E.normNumText(v).text.trim();
       var i = s.indexOf('.');
       return i < 0 ? 0 : s.length - i - 1;
     }
@@ -228,12 +263,31 @@
     var n = E.numOf(v);
     if (n == null) return String(v);
     if (typeof v === 'string') {
-      var s = E.normNumText(v).text.trim().replace(/^[≤≥<>]\s*/, '');
+      var s = E.normNumText(v).text.trim().replace(/^[^0-9.+\-−]+/, '');
       var parts = s.split('.');
       var head = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return parts.length > 1 ? head + '.' + parts[1] : head;
     }
     return E.fmtNum(n);
+  }
+
+  // A limit written as "<35" or "less than 35" leaves the limit itself outside; "35",
+  // "≤35", "<=35" and "NMT 35" include it. The same for ">4" as a minimum.
+  E.strictLimit = function (v, side) {
+    if (typeof v !== 'string') return false;
+    return side === 'min'
+      ? /^\s*(?:>(?!\s*=)|(?:more|greater|higher)\s+than\b(?!\s+or\b)|above\b|over\b)/i.test(v)
+      : /^\s*(?:<(?!\s*=)|(?:less|lower)\s+than\b(?!\s+or\b)|below\b|under\b)/i.test(v);
+  };
+
+  function rangeText(lo, hi, u) {
+    var ls = E.strictLimit(lo, 'min'), hs = E.strictLimit(hi, 'max');
+    if (E.numOf(lo) != null && E.numOf(hi) != null) {
+      if (!ls && !hs) return limitNumText(lo) + ' – ' + limitNumText(hi) + u;
+      return (ls ? '> ' : '≥ ') + limitNumText(lo) + ' and ' + (hs ? '< ' : '≤ ') + limitNumText(hi) + u;
+    }
+    if (E.numOf(hi) != null) return (hs ? '< ' : '≤ ') + limitNumText(hi) + u;
+    return (ls ? '> ' : '≥ ') + limitNumText(lo) + u;
   }
 
   /* ============================================================
@@ -506,10 +560,12 @@
       var baseText = req === 'PRESENT' ? 'Present' : (req === 'NONE' ? 'no limit' : 'ND');
       return baseText + (p.basis ? ' / ' + p.basis : '');
     }
+    if (E.limitProblem(p.min, 'min') || E.limitProblem(p.max, 'max')) {
+      // not readable as one limit: show what was typed
+      return [p.min, p.max].filter(function (x) { return x != null && String(x).trim() !== ''; }).map(function (x) { return '"' + String(x).trim() + '"'; }).join(' / ') + u;
+    }
     var min = E.numOf(p.min), max = E.numOf(p.max);
-    if (max != null && min != null) return limitNumText(p.min) + ' – ' + limitNumText(p.max) + u;
-    if (max != null) return '≤ ' + limitNumText(p.max) + u;
-    if (min != null) return '≥ ' + limitNumText(p.min) + u;
+    if (max != null || min != null) return rangeText(p.min, p.max, u);
     return 'no limit recorded';
   };
 
@@ -517,9 +573,7 @@
     var smin = E.numOf(p.supplierMin), smax = E.numOf(p.supplierMax);
     if (smax == null && smin == null) return '';
     var u = p.unit ? ' ' + p.unit : '';
-    if (smax != null && smin != null) return limitNumText(p.supplierMin) + ' – ' + limitNumText(p.supplierMax) + u;
-    if (smax != null) return '≤ ' + limitNumText(p.supplierMax) + u;
-    return '≥ ' + limitNumText(p.supplierMin) + u;
+    return rangeText(p.supplierMin, p.supplierMax, u);
   };
 
   function resultText(p, r, converted) {
@@ -756,6 +810,20 @@
 
     var max = E.numOf(p.max), min = E.numOf(p.min), smax = E.numOf(p.supplierMax), smin = E.numOf(p.supplierMin);
 
+    // ---- a limit cell that cannot be read as one limit is never compared
+    var badLimit = false;
+    ['min', 'max'].forEach(function (k) {
+      var why = E.limitProblem(p[k], k);
+      if (!why) return;
+      badLimit = true;
+      note('R2', 'hold', 'The ' + (k === 'max' ? 'maximum' : 'minimum') + ' in the specification, "' + p[k].trim() + '", ' + why +
+        '. Nothing is compared; enter the lower limit under Min and the upper limit under Max.');
+    });
+    if (badLimit) {
+      out.verdict = 'HOLD';
+      return out;
+    }
+
     // ---- limits present?
     if (max == null && min == null) {
       note('R2', 'hold', 'This specification version records no limit for the parameter. There is nothing to judge against.');
@@ -770,22 +838,43 @@
     var cmpValue = value;
     var rounded = E.round(cmpValue, dp);
 
+    // "<35": 35 itself is outside, and the reported value is compared without rounding,
+    // so 34.6 is inside and 35 is not. An inclusive limit is compared at its own decimals.
+    var maxStrict = max != null && E.strictLimit(p.max, 'max');
+    var minStrict = min != null && E.strictLimit(p.min, 'min');
+    function overMax(v) { return maxStrict ? (v > max || close(v, max)) : (E.round(v, dp) > max && !close(E.round(v, dp), max)); }
+    function underMin(v) { return minStrict ? (v < min || close(v, min)) : (E.round(v, dp) < min && !close(E.round(v, dp), min)); }
+
     // "< 0.05" is a bound, not a measurement: the number written after '<' is the LOQ.
     if ((r.qualifier === Q_LT) && loq == null && value != null) loq = value;
+
+    function supplierNote() {
+      if (smax == null) return;
+      var supOut = E.strictLimit(p.supplierMax, 'max') ? (cmpValue > smax || close(cmpValue, smax)) : rounded > smax + 1e-12;
+      if (!supOut) {
+        note('R3', 'fail', 'This result is inside the supplier printed limit (' + E.supplierLimitText(p) +
+          ') but outside the customer limit (' + E.limitText(p) + '). The customer limit governs this judgement.');
+      } else {
+        note('R3', 'fail', 'The result is outside both the supplier printed limit (' + E.supplierLimitText(p) +
+          ') and the customer limit (' + E.limitText(p) + ').');
+      }
+    }
 
     // ---- R2 / R3: limit comparison (a plain reported value only; bounds are handled under R4)
     if (unitOk && cmpValue != null && r.qualifier !== Q_LT && r.qualifier !== Q_GT) {
       if (max != null) {
-        if (rounded > max && !close(rounded, max)) {
+        if (maxStrict) {
+          if (overMax(cmpValue)) {
+            note('R2', 'fail', 'Result ' + E.fmtNum(cmpValue) + ' ' + p.unit + ' is ' + (close(cmpValue, max) ? 'at' : 'above') +
+              ' the limit ' + E.limitText(p) + '. The limit is written as "less than", so ' + E.fmtNum(max) + ' itself is outside it.');
+            supplierNote();
+          } else {
+            note('R2', 'info', 'Below the limit ' + E.limitText(p) + ' (compared as reported, without rounding, because the limit is written as "less than").');
+          }
+        } else if (rounded > max && !close(rounded, max)) {
           note('R2', 'fail', 'Result ' + E.fmtNum(cmpValue) + ' ' + p.unit + ' exceeds the limit ' + E.limitText(p) +
             ' (at ' + dp + ' decimal' + (dp === 1 ? '' : 's') + ': ' + E.fmtNum(rounded) + ').');
-          if (smax != null && rounded <= smax + 1e-12) {
-            note('R3', 'fail', 'This result is inside the supplier printed limit (' + E.supplierLimitText(p) +
-              ') but outside the customer limit (' + E.limitText(p) + '). The customer limit governs this judgement.');
-          } else if (smax != null) {
-            note('R3', 'fail', 'The result is outside both the supplier printed limit (' + E.supplierLimitText(p) +
-              ') and the customer limit (' + E.limitText(p) + ').');
-          }
+          supplierNote();
         } else if (close(rounded, max)) {
           note('R2', 'info', 'At the limit ' + E.limitText(p) + ' after rounding to ' + dp +
             ' decimal' + (dp === 1 ? '' : 's') + '. Treated as within the limit.');
@@ -794,7 +883,14 @@
         }
       }
       if (min != null) {
-        if (rounded < min && !close(rounded, min)) {
+        if (minStrict) {
+          if (underMin(cmpValue)) {
+            note('R2', 'fail', 'Result ' + E.fmtNum(cmpValue) + ' ' + p.unit + ' is ' + (close(cmpValue, min) ? 'at' : 'below') +
+              ' the minimum ' + E.limitText(p) + '. The minimum is written as "more than", so ' + E.fmtNum(min) + ' itself is outside it.');
+          } else {
+            note('R2', 'info', 'Above the minimum ' + E.limitText(p) + ' (compared as reported, without rounding, because the minimum is written as "more than").');
+          }
+        } else if (rounded < min && !close(rounded, min)) {
           note('R2', 'fail', 'Result ' + E.fmtNum(cmpValue) + ' ' + p.unit + ' is below the minimum ' + E.limitText(p) +
             ' (at ' + dp + ' decimal' + (dp === 1 ? '' : 's') + ': ' + E.fmtNum(rounded) + ').');
         } else if (close(rounded, min)) {
@@ -814,11 +910,11 @@
         ' is compared with the limit; the uncertainty is not added or subtracted.');
       if (unitOk && uCmp != null && r.qualifier !== Q_LT && r.qualifier !== Q_GT) {
         var hi = E.round(cmpValue + uCmp, dp), lo = E.round(cmpValue - uCmp, dp);
-        if (max != null && !(rounded > max && !close(rounded, max)) && hi > max && !close(hi, max)) {
+        if (max != null && !overMax(cmpValue) && overMax(maxStrict ? cmpValue + uCmp : hi)) {
           note('R2', 'warn', 'The value plus its uncertainty (' + E.fmtNum(cmpValue + uCmp) + ' ' + p.unit + ') is above the limit ' + E.limitText(p) +
             '. The result is not clearly inside the limit; record how your procedure treats measurement uncertainty.');
         }
-        if (min != null && !(rounded < min && !close(rounded, min)) && lo < min && !close(lo, min)) {
+        if (min != null && !underMin(cmpValue) && underMin(minStrict ? cmpValue - uCmp : lo)) {
           note('R2', 'warn', 'The value minus its uncertainty (' + E.fmtNum(cmpValue - uCmp) + ' ' + p.unit + ') is below the minimum ' + E.limitText(p) +
             '. The result is not clearly inside the limit; record how your procedure treats measurement uncertainty.');
         }
@@ -837,15 +933,21 @@
         } else {
           var loqDp = Math.max(dp, E.decimals(loqUsed));
           var loqRounded = E.round(loqUsed, loqDp);
+          var shown = min != null && min > 0 ? '. The maximum is met.' : '. Conformance is demonstrated.';
           if (max != null) {
             if (loqRounded < max && !close(loqRounded, max)) {
               note('R4', 'info', 'Below LOQ ' + E.fmtNum(loqUsed) + ' ' + p.unit + ', and the LOQ is below the limit ' +
-                E.limitText(p) + '. Conformance is demonstrated.');
+                E.limitText(p) + shown);
+            } else if (maxStrict && close(loqRounded, max)) {
+              note('R4', 'info', 'Below LOQ ' + E.fmtNum(loqUsed) + ' ' + p.unit + ', and the limit ' + E.limitText(p) +
+                ' asks for less than the same number' + shown);
             } else {
               note('R4', 'hold', 'The LOQ (' + E.fmtNum(loqUsed) + ' ' + p.unit + ') is at or above the limit ' +
                 E.limitText(p) + '. A result below LOQ cannot show that the lot is inside the limit.');
             }
-          } else if (min != null) {
+          }
+          // a range needs both ends: "<10" is inside 5 – 20 only if it is also shown to be above 5
+          if (min != null && !(max != null && min <= 0)) {
             if (loqRounded <= min) {
               note('R4', 'fail', 'The result is below LOQ ' + E.fmtNum(loqUsed) + ' ' + p.unit +
                 ', which is at or below the minimum ' + E.limitText(p) + '. The minimum is not met.');

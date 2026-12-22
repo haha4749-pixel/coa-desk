@@ -20,7 +20,7 @@ is no AI model in the product.
 | `/` | Landing page: how it works, pricing, what the build does not do |
 | `app.html` | The workspace (dashboard, products, specifications, lots, review, log, settings) |
 | `tools/coa-precheck.html` | Free COA pre-check: the six items a receiving site needs, checked in the page |
-| `guides/` | Twenty-three written guides on COAs and lot release |
+| `guides/` | Twenty-four written guides on COAs and lot release |
 | `methodology.html` | Rules R1–R10, rounding, LOQ and unit conventions |
 | `privacy.html`, `terms.html`, `refund.html` | Data handling, plain terms and the refund policy |
 

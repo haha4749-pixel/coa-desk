@@ -516,8 +516,14 @@
     if (qualifier === Q_NR) value = null;
     var loq = (r.loq != null && r.loq !== '') ? Number(E.normNumText(r.loq).text.replace(/,/g, '').trim()) : null;
     if (!isFinite(loq)) loq = null;
+    // an LOQ of zero or below is not a limit of quantification: "below LOQ 0" would pass any limit
+    var loqNotPositive = loq != null && !(loq > 0);
+    if (loqNotPositive) loq = null;
     var loqFromText = false;
     if (loq == null && (qualifier === Q_ND || (qualifier === Q_LT && value == null)) && p.loq != null) { loq = p.loq; loqFromText = true; }
+    if (loqFromText && !(loq > 0)) { loq = null; loqFromText = false; loqNotPositive = true; }
+    // "1,000" or "1.000" from a semicolon or tab table is 1.000 or 1000; the paste stores it as not reported
+    var commaUnread = E.parseQualifier(r.qualifier) === Q_NR && E.commaAmbiguous(src);
     var present = (value != null) || qualifier === Q_LT || qualifier === Q_GT ||
                   qualifier === Q_ND || qualifier === Q_PRESENT;
     var unitGiven = r.unit == null ? '' : String(r.unit);
@@ -532,7 +538,7 @@
       unitFromCell: !!(cellUnit && !unitGiven.trim()),
       unitConflict: unitConflict,
       reportedText: src == null ? '' : String(src).trim(),
-      unread: (!present && p.unread) ? p.unread : '',
+      unread: commaUnread ? 'comma' : ((!present && p.unread) ? p.unread : ''),
       power: (value != null && p.power) ? p.power : '',
       uncertainty: (value != null && p.uncertainty != null) ? p.uncertainty : null,
       uncertaintyText: (value != null && p.uncertaintyText) ? p.uncertaintyText : '',
@@ -541,6 +547,7 @@
       gliadin: !!(value != null && p.gliadin),
       method: r.method == null ? '' : String(r.method).trim(),
       loq: loq,
+      loqNotPositive: loqNotPositive,
       loqFromText: loqFromText,
       loqUnit: loqFromText ? (p.loqUnit || '') : '',
       loqText: loqFromText ? p.loqText : '',
@@ -657,7 +664,8 @@
     if (!r.present) {
       var unreadText = r.unread === 'multi' ?
         'The result "' + r.reportedText + '" holds more than one number, so it is not read as a value: a range, a sum, a product or a second reading is not calculated, and the numbers are not joined. Enter the single reported value.' :
-        (r.unread === 'words' ? 'The result "' + r.reportedText + '" has words before the number, so it is not read as a value. Enter the number alone, with "<" or ">" if the certificate prints one, and keep the words in the note.' : '');
+        (r.unread === 'words' ? 'The result "' + r.reportedText + '" has words before the number, so it is not read as a value. Enter the number alone, with "<" or ">" if the certificate prints one, and keep the words in the note.' :
+        (r.unread === 'comma' ? 'The result "' + r.reportedText + '" was pasted from a semicolon or tab separated table, where a comma or point before three digits can be a decimal mark (1.000) or a thousands separator (1000), so it is not read as a value. Check the certificate and enter it in the results editor as 1.000 or as 1000.' : ''));
       if (p.required === false) {
         note('R1', 'info', (unreadText ? unreadText + ' ' : 'No result reported. ') + 'This parameter is marked optional in the specification, so it does not hold the lot.');
         out.verdict = 'NOT REPORTED';
@@ -758,6 +766,7 @@
       note('R4', 'info', 'The result "' + r.reportedText + '" is read as ' + (r.qualifier === Q_ND ? 'not detected' : 'below the LOQ') +
         (r.lodText ? '; the detection limit written with it (' + r.lodText + ') is not used as the LOQ' : '') + '.');
     }
+    if (r.loqNotPositive) note('R4', 'info', 'The LOQ given with this result is zero or below, so it is not used as the LOQ.');
 
     // ---- an LOQ written inside a "not detected" result: "ND (<0.5)"
     if (r.loqFromText && loq != null) {
@@ -1286,13 +1295,19 @@
       var label = (f[idx.label] || '').trim();
       if (!label) { out.errors.push('Line ' + (i + 1) + ': no parameter name, skipped.'); continue; }
       var cell = idx.value >= 0 ? (f[idx.value] || '') : '';
-      if (delim !== ',') cell = cell.replace(/(\d),(\d)/g, '$1.$2');
-      var parsed = E.parseResultCell(cell);
+      // outside a comma file "1,000" and "1.000" are 1.000 or 1000 (thousands): not read, kept as written
+      var commaCell = delim !== ',' && E.commaAmbiguous(cell);
+      if (delim !== ',' && !commaCell) cell = cell.replace(/(\d),(\d)/g, '$1.$2');
+      var parsed = commaCell ? { value: null, qualifier: Q_NR, text: cell.trim() } : E.parseResultCell(cell);
       var qual = idx.qualifier >= 0 ? E.parseQualifier(f[idx.qualifier]) : '';
-      if (qual) parsed.qualifier = qual;
+      if (qual && !commaCell) parsed.qualifier = qual;
       var loqCell = limitCell(idx.loq >= 0 ? partOf(f[idx.loq], loqPart) : '', delim);
       var lodCell = limitCell(idx.lod >= 0 ? partOf(f[idx.lod], lodPart) : '', delim);
       var note = idx.note >= 0 ? (f[idx.note] || '').trim() : '';
+      var addNote = function (t) { note = note ? note + ' ' + t : t; };
+      if (commaCell) addNote('Result "' + cell.trim() + '" can be read as 1.000 or as 1000 (a comma or point before three digits in a semicolon or tab separated table). Not judged.');
+      if (loqCell.ambiguous) addNote('LOQ "' + loqCell.text + '" can be read as 1.000 or as 1000 (a comma or point before three digits in a semicolon or tab separated table). Not used as the LOQ.');
+      if (loqCell.notPositive) addNote('LOQ "' + loqCell.text + '" is zero or below. Not used as the LOQ.');
       var split = loqPart || lodPart;
       if (split && limitCell(f[split.col], delim).value != null && partOf(f[split.col], split) === '') {
         var splitNote = 'Limits column "' + split.title + '": "' + String(f[split.col]).trim() + '" cannot be split into ' +
@@ -1351,10 +1366,21 @@
   function limitCell(raw, delim) {
     var text = String(raw == null ? '' : raw).trim();
     if (!/\d/.test(text)) return { value: null, text: '' };
+    if (delim !== ',' && E.commaAmbiguous(text)) return { value: null, text: text, ambiguous: true };
     var t = delim !== ',' ? text.replace(/(\d),(\d)/g, '$1.$2') : text;
     var v = Number(t.replace(/[^0-9.eE+-]/g, ''));
-    return { value: isFinite(v) ? v : null, text: text };
+    if (!isFinite(v)) return { value: null, text: text };
+    // a limit of zero or below is not a limit: "LOQ 0" would show any result inside any limit
+    if (!(v > 0)) return { value: null, text: text, notPositive: true };
+    return { value: v, text: text };
   }
+
+  // A number such as "1,000", "<2,500" or "1.000": one comma or point, one to three digits before it (not 0)
+  // and exactly three after it. In a semicolon or tab separated table it is 1.000 or 1000 (a European file
+  // writes 1000 as "1.000"), and which one is not known. "0,050", "1,5", "1,000,000" and "12,500.5" are not.
+  E.commaAmbiguous = function (raw) {
+    return /(^|[^\d.,])[1-9]\d{0,2}[.,]\d{3}(?![\d.,])/.test(String(raw == null ? '' : raw));
+  };
 
   function pick(header, names) {
     for (var i = 0; i < names.length; i++) {

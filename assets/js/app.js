@@ -976,7 +976,7 @@
       '</div>' +
       '<label class="field"><span>Paste the result table (CSV or tab separated, with a header line)</span>' +
       '<textarea id="rv-csv" placeholder="Parameter,Result,Unit,Method,LOQ" style="min-height:150px">' + esc(rv ? rv.csv : '') + '</textarea>' +
-      '<span class="field-hint">Header names accepted: Parameter, Result, Unit, Method, LOQ, Qualifier, Note. A blank result is kept as not reported.</span></label>' +
+      '<span class="field-hint">Header names accepted: Parameter, Result, Unit, Method, LOQ (or LOR, RL, PQL), Qualifier, Note. An LOD or detection limit column goes into the note and is not used as the LOQ; a column headed LOD/LOQ is split at the slash. A blank result is kept as not reported.</span></label>' +
       '<button class="btn" data-act="parse-review">Parse and judge</button>' +
       '</div></div>' + prem;
   }

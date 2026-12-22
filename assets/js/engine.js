@@ -1159,10 +1159,17 @@
       value: pick(header, ['result', 'value', 'reported', 'finding']),
       unit: pick(header, ['unit', 'uom', 'units']),
       method: pick(header, ['method', 'test method', 'procedure']),
-      loq: pick(header, ['loq', 'limit of quantification', 'detection limit', 'lod', 'dl']),
+      // a detection limit is not an LOQ: an LOD, DL or MDL column is kept as a note, not used for R4
+      loq: pick(header, LOQ_NAMES),
+      lod: pick(header, LOD_NAMES),
       qualifier: pick(header, ['qualifier', 'qual', 'operator']),
       note: pick(header, ['note', 'notes', 'remark', 'comment'])
     };
+    // one column for both limits: "LOD/LOQ", "DL / QL", "LOQ | LOD" with cells such as "0.01/0.03"
+    var loqPart = idx.loq < 0 ? pickPart(header, LOQ_NAMES) : null;
+    var lodPart = idx.lod < 0 ? pickPart(header, LOD_NAMES) : null;
+    if (loqPart) idx.loq = loqPart.col;
+    if (lodPart) idx.lod = lodPart.col;
     out.header = idx;
     if (idx.label < 0) {
       out.errors.push('No "Parameter" column found in the header row. Paste the table with a header line such as: Parameter,Result,Unit,Method,LOQ');
@@ -1181,6 +1188,19 @@
       var parsed = E.parseResultCell(cell);
       var qual = idx.qualifier >= 0 ? E.parseQualifier(f[idx.qualifier]) : '';
       if (qual) parsed.qualifier = qual;
+      var loqCell = limitCell(idx.loq >= 0 ? partOf(f[idx.loq], loqPart) : '', delim);
+      var lodCell = limitCell(idx.lod >= 0 ? partOf(f[idx.lod], lodPart) : '', delim);
+      var note = idx.note >= 0 ? (f[idx.note] || '').trim() : '';
+      var split = loqPart || lodPart;
+      if (split && limitCell(f[split.col], delim).value != null && partOf(f[split.col], split) === '') {
+        var splitNote = 'Limits column "' + split.title + '": "' + String(f[split.col]).trim() + '" cannot be split into ' +
+          split.n + ' values. Not used as the LOQ.';
+        note = note ? note + ' ' + splitNote : splitNote;
+      }
+      if (loqCell.value == null && lodCell.value != null) {
+        var lodNote = 'Detection limit (LOD column): ' + lodCell.text + '. Not used as the LOQ.';
+        note = note ? note + ' ' + lodNote : lodNote;
+      }
       out.rows.push({
         line: i + 1,
         label: label,
@@ -1188,13 +1208,51 @@
         qualifier: parsed.qualifier,
         unit: (idx.unit >= 0 ? (f[idx.unit] || '').trim() : '') || (parsed.value != null && parsed.cellUnit ? parsed.cellUnit : ''),
         method: idx.method >= 0 ? (f[idx.method] || '').trim() : '',
-        loq: idx.loq >= 0 && String(f[idx.loq] || '').trim() !== '' ? Number(String(f[idx.loq]).replace(/[^0-9.eE+-]/g, '')) : null,
-        note: idx.note >= 0 ? (f[idx.note] || '').trim() : '',
+        loq: loqCell.value,
+        lod: lodCell.value,
+        note: note,
         raw: cell
       });
     }
     return out;
   };
+
+  var LOQ_NAMES = ['loq', 'limit of quantification', 'limit of quantitation', 'quantification limit',
+    'quantitation limit', 'lq', 'ql', 'lor', 'limit of reporting', 'reporting limit', 'rl', 'pql',
+    'practical quantitation limit'];
+  var LOD_NAMES = ['lod', 'limit of detection', 'detection limit', 'dl', 'mdl', 'method detection limit'];
+
+  // A header naming several limits in one column ("LOD/LOQ", "DL / QL", "LOQ | LOD"; a unit in
+  // brackets at the end is ignored): the column and the position of the first name found.
+  function pickPart(header, names) {
+    for (var c = 0; c < header.length; c++) {
+      var parts = header[c].replace(/\s*[(\[][^)\]]*[)\]]\s*$/, '').split(/\s*[\/|&]\s*|\s+and\s+/);
+      if (parts.length < 2) continue;
+      for (var k = 0; k < parts.length; k++) {
+        if (names.indexOf(parts[k]) >= 0) return { col: c, pos: k, n: parts.length, title: header[c] };
+      }
+    }
+    return null;
+  }
+
+  // The value at that position in the cell ("0.01/0.03", "0.01 / 0.03", "<0.01 | <0.03",
+  // "0.01 mg/kg / 0.03 mg/kg"). A cell that does not split into as many values gives ''.
+  function partOf(raw, part) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!part) return text;
+    var cells = text.split(/\s*\|\s*|\s+\/\s+|(?<=[\d.,])\s*\/\s*(?=[<≤>\d.,])/);
+    return cells.length === part.n ? cells[part.pos].trim() : '';
+  }
+
+  // A limit cell ("0.05", "<0.05", "0,05" in a semicolon file, "0.05 mg/kg"). A cell with no
+  // digit ("—", "N/A", "ND", "-") is no limit, not zero.
+  function limitCell(raw, delim) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!/\d/.test(text)) return { value: null, text: '' };
+    var t = delim !== ',' ? text.replace(/(\d),(\d)/g, '$1.$2') : text;
+    var v = Number(t.replace(/[^0-9.eE+-]/g, ''));
+    return { value: isFinite(v) ? v : null, text: text };
+  }
 
   function pick(header, names) {
     for (var i = 0; i < names.length; i++) {

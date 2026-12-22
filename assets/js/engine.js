@@ -281,6 +281,41 @@
     return out;
   }
 
+  // A limit written as a word instead of a number: "<LOQ", "< LOQ (0.9)",
+  // "<LOQ 0.9 µg/kg", "BLQ", "below LOQ", "<LOR", "<RL" are below the limit of
+  // quantification; the number written after the word is the LOQ, and without
+  // one the LOQ column is used. "<LOD", "BDL", "below the detection limit" are
+  // not detected: a detection limit is not read as the LOQ. Words after the
+  // limit other than a unit leave the cell unread.
+  var LIMIT_WORD_RE = new RegExp('^(?:(?:[<≤]|(?:below|less\\s+than|under)\\b)\\s*(?:the\\s+)?' +
+    '(loq|lq|lor|rl|pql|limit\\s+of\\s+quantif(?:ication|ying)|quantification\\s+limit|reporting\\s+limit|' +
+    'lod|mdl|dl|limit\\s+of\\s+detection|(?:method\\s+)?detection\\s+limit)|(blq|bql|bdl))\\b\\.?\\s*(.*)$', 'i');
+  function limitWordResult(s, text) {
+    var m = String(s).match(LIMIT_WORD_RE);
+    if (!m) return null;
+    var word = (m[1] || m[2]).replace(/\s+/g, ' ');
+    var detection = /^(?:lod|mdl|dl|bdl)$|detection/i.test(word);
+    var out = { value: null, qualifier: detection ? Q_ND : Q_LT, text: text, limitWord: word.toUpperCase().length <= 4 ? word.toUpperCase() : word.toLowerCase() };
+    var rest = m[3].trim();
+    if (!rest) return out;
+    var bare = rest.replace(/^[(\[]\s*|\s*[)\]]$/g, '').trim();
+    if (E.unitInfo(bare)) { out.limitUnit = bare; return out; }
+    var n = bare.match(/^(?:(?:loq|lor|rl)\s*)?(?:[:=]\s*)?[<≤]?\s*(\d[\d.,]*(?:[eE][+-]?\d+)?)\s*(.*)$/i);
+    if (n && (!n[2].trim() || E.unitInfo(n[2].trim()))) {
+      var nn = E.normNumText(n[1].replace(/[.,]+$/, ''));
+      var v = Number(nn.text.replace(/,/g, ''));
+      if (isFinite(v)) {
+        if (detection) { out.lodText = bare; return out; }
+        out.loq = v;
+        out.loqUnit = n[2].trim();
+        out.loqText = bare;
+        if (nn.decimalComma) out.decimalComma = true;
+        return out;
+      }
+    }
+    return { value: null, qualifier: Q_NR, text: text, unread: 'words' };
+  }
+
   // Superscript digits, as in 1.2 × 10⁵, are read as an exponent.
   var SUPERSCRIPT = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
 
@@ -382,6 +417,8 @@
   E.parseResultCell = function (text) {
     var s = String(text == null ? '' : text).trim();
     if (!s || s === '—' || s === '-') return { value: null, qualifier: Q_NR, text: s };
+    var lw = limitWordResult(s, text);
+    if (lw) return lw;
     var q = Q_NONE;
     if (s.charAt(0) === '<' || s.charAt(0) === '≤') { q = Q_LT; s = s.slice(1).trim(); }
     else if (s.charAt(0) === '>' || s.charAt(0) === '≥') { q = Q_GT; s = s.slice(1).trim(); }
@@ -426,7 +463,7 @@
     var loq = (r.loq != null && r.loq !== '') ? Number(E.normNumText(r.loq).text.replace(/,/g, '').trim()) : null;
     if (!isFinite(loq)) loq = null;
     var loqFromText = false;
-    if (loq == null && qualifier === Q_ND && p.loq != null) { loq = p.loq; loqFromText = true; }
+    if (loq == null && (qualifier === Q_ND || (qualifier === Q_LT && value == null)) && p.loq != null) { loq = p.loq; loqFromText = true; }
     var present = (value != null) || qualifier === Q_LT || qualifier === Q_GT ||
                   qualifier === Q_ND || qualifier === Q_PRESENT;
     var unitGiven = r.unit == null ? '' : String(r.unit);
@@ -453,6 +490,9 @@
       loqFromText: loqFromText,
       loqUnit: loqFromText ? (p.loqUnit || '') : '',
       loqText: loqFromText ? p.loqText : '',
+      limitWord: (value == null && p.limitWord) ? p.limitWord : '',
+      limitUnit: (value == null && p.limitUnit) ? p.limitUnit : '',
+      lodText: (value == null && p.lodText) ? p.lodText : '',
       decimalComma: !!p.decimalComma,
       note: r.note == null ? '' : String(r.note),
       text: r.text == null ? '' : String(r.text)
@@ -489,7 +529,8 @@
     if (r.qualifier === Q_ND) s = 'ND' + (p.basis ? ' / ' + p.basis : '');
     else if (r.qualifier === Q_PRESENT) s = 'Detected' + (p.basis ? ' / ' + p.basis : '');
     else if (r.qualifier === Q_LT) {
-      var loqShown = r.loq != null ? r.loq : null;
+      var loqShown = r.loq != null ? r.loq : (r.value != null ? r.value : null);
+      if (r.loqFromText && r.loqUnit) u = r.loqUnit;
       s = '< ' + (loqShown != null ? E.fmtNum(loqShown) : 'LOQ') + ' ' + u;
     } else if (r.qualifier === Q_GT) s = '> ' + E.fmtNum(r.value) + ' ' + u;
     else s = E.fmtNum(r.value) + (u ? ' ' + u : '');
@@ -578,6 +619,12 @@
     if (p.kind === 'qualitative') {
       out.mode = 'qualitative';
       var req = (p.requirement || 'ND').toUpperCase();
+      if (r.qualifier === Q_LT && r.value == null) {
+        note('R4', 'hold', 'The result "' + r.reportedText + '" is below the limit of quantification. A presence/absence specification needs ' +
+          'the result as detected or not detected' + (p.basis ? ' in ' + p.basis : '') + '; below the LOQ does not say which.');
+        out.verdict = 'HOLD';
+        return out;
+      }
       var detected = r.qualifier === Q_PRESENT || (r.value != null && r.value > 0);
       if (r.qualifier === Q_ND) detected = false;
       if (r.qualifier === Q_GT) detected = true;
@@ -635,6 +682,27 @@
           }
         }
       }
+    }
+
+    // ---- the LOQ column of a result with no number ("ND", "<LOQ") is in the
+    // result unit: 0.003 mg/kg is 3 µg/kg, not 0.003 µg/kg
+    if (!numeric && loq != null && !r.loqFromText && (r.qualifier === Q_ND || r.qualifier === Q_LT) &&
+        p.unit && String(r.unit || '').trim() && E.normUnit(r.unit) !== E.normUnit(p.unit)) {
+      var lqr = (E.unitInfo(r.unit) && E.unitInfo(p.unit)) ? E.convert(loq, r.unit, p.unit) : { ok: false };
+      if (lqr.ok) {
+        note('R5', 'info', 'The LOQ (' + E.fmtNum(loq) + ' ' + r.unit + ') is in the result unit and is converted to ' +
+          E.fmtNum(lqr.value) + ' ' + p.unit + ' before it is compared with the limit.');
+        loq = lqr.value;
+      } else {
+        note('R5', 'hold', 'The LOQ (' + E.fmtNum(loq) + ' ' + r.unit + ') cannot be related to the specification unit (' + p.unit +
+          '). Comparison stopped; record the LOQ in ' + p.unit + '.');
+        loq = null;
+        unitOk = false;
+      }
+    }
+    if (r.limitWord && !numeric) {
+      note('R4', 'info', 'The result "' + r.reportedText + '" is read as ' + (r.qualifier === Q_ND ? 'not detected' : 'below the LOQ') +
+        (r.lodText ? '; the detection limit written with it (' + r.lodText + ') is not used as the LOQ' : '') + '.');
     }
 
     // ---- an LOQ written inside a "not detected" result: "ND (<0.5)"
@@ -758,7 +826,7 @@
     }
 
     // ---- R4: < LOQ, ND and "greater than" values
-    if (r.qualifier === Q_ND || r.qualifier === Q_LT) {
+    if ((r.qualifier === Q_ND || r.qualifier === Q_LT) && !(unitOk === false && !numeric)) {
       if (r.qualifier === Q_ND && max == null && min == null) {
         note('R4', 'info', 'Not detected; no limit recorded for this parameter.');
       } else {

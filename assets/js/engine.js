@@ -289,6 +289,7 @@
   // ten, "4.8 ± 2.4" is a value with its uncertainty, a unit written after the
   // number is kept, and words after it are noted. A cell with two or more
   // numbers ("8 × 2", "2 to 3", "0.06 + 0.044", "1.2 x 105", "10x20") or with words
+  // (a sampling plan in brackets, "0 (2x25g)" or "<10 (n=5)", is noted, not counted)
   // before the number ("approx. 5", "below 5") is not read: the numbers are
   // never joined into one.
   function readNumberText(s) {
@@ -308,6 +309,11 @@
     });
     // a test portion: "/25 g", "per 25 g", "in 25 g"
     t = t.replace(/(?:\/|\bper\b|\bin\b)\s*\d+(?:[.,]\d+)?\s*(?:g|ml)\b/ig, function (m) { info.extra.push(m.trim()); return ' '; });
+    // a sampling plan in brackets: "0 (2x25g)", "<1 (5 x 10 g)", "<10 (n=5)", "(n = 5, c = 0)"
+    // is the number of test portions and their size, not a second result
+    t = t.replace(/[(\[]\s*(?:n\s*=\s*\d+(?:\s*[,;]\s*c\s*=\s*\d+)?|\d+\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:g|ml))\s*[)\]]/ig, function (m) {
+      info.extra.push(m.trim()); (info.plan = info.plan || []).push(m.trim()); return ' ';
+    });
     // powers of ten: "1.2 x 10^5", "1.2 × 10^5", "1,2*10**5", "10^5"
     t = t.replace(/(\d[\d.,]*)\s*[x×*·]\s*10\s*(?:\^|\*\*)\s*([+-]?\d{1,3})(?!\d)/ig, function (m, a, x) {
       var nn = E.normNumText(a.replace(/[.,]+$/, ''));
@@ -398,6 +404,7 @@
     }
     if (rd.cellUnit) res.cellUnit = rd.cellUnit;
     if (rd.extra.length) res.extra = rd.extra.join('; ');
+    if (rd.plan) res.plan = rd.plan.join('; ');
     if (rd.gliadin) res.gliadin = true;
     return res;
   };
@@ -439,6 +446,7 @@
       uncertainty: (value != null && p.uncertainty != null) ? p.uncertainty : null,
       uncertaintyText: (value != null && p.uncertaintyText) ? p.uncertaintyText : '',
       extra: (value != null && p.extra) ? p.extra : '',
+      plan: (value != null && p.plan) ? p.plan : '',
       gliadin: !!(value != null && p.gliadin),
       method: r.method == null ? '' : String(r.method).trim(),
       loq: loq,
@@ -659,6 +667,14 @@
     }
     if (r.extra && r.value != null) {
       note('R2', 'info', 'Read ' + E.fmtNum(r.value) + ' from "' + r.reportedText + '". The rest of the text ("' + r.extra + '") is not checked.');
+    }
+    // a sampling plan beside the result is a warning, so it shows on a line that passes too
+    if (r.plan && r.value != null) {
+      note('R2', 'warn', /\bn\s*=/i.test(r.plan)
+        ? 'The bracket ' + r.plan + ' is a sampling plan. Only the one result written here is judged: the result of each of the n sample units, ' +
+          'and how many may lie between m and M (c), are not checked. Check every unit against the plan before release.'
+        : 'The bracket ' + r.plan + ' gives the number and size of the test portions. Only the one result written here is judged; ' +
+          'the portions are not compared with the sampling plan in the specification.');
     }
     if (r.gliadin && !/gliadin/i.test(String(p.label || '') + ' ' + String(p.key || '') + ' ' + String(p.unit || ''))) {
       note('R5', 'hold', 'The result is stated as gliadin ("' + r.reportedText + '"). Gluten is gliadin × 2 under Codex Standard 118-1979; enter the gluten figure, or record the limit as gliadin, before judging.');

@@ -850,6 +850,8 @@
 
       flags +
 
+      legacyBanner(lot, 'lot') +
+
       newerBanner +
 
       '<div class="disp disp-' + esc(j.disposition) + '" style="margin-bottom:14px">' +
@@ -1256,24 +1258,74 @@
       '<button class="btn btn-primary" data-act="save-lot">Create lot</button>');
   }
 
+  /* 0047: results saved before CoaDesk kept each result as printed (CoaDesk 0042, 22 December 2026) hold only
+     the stored number, so they are not read again: "1.2 × 10^5" may have been stored as 1.21. The lot screen and
+     the results editor say so until the results are saved again. Not shown in the loaded sample. */
+  function editorCell(r) {
+    var cell = '';
+    r = r || {};
+    if (typeof r.reported === 'string' && r.reported.trim()) cell = r.reported.trim();
+    else if (r.qualifier === 'nd') cell = 'ND';
+    else if (r.qualifier === 'lt') cell = '<' + (r.value != null ? r.value : '');
+    else if (r.qualifier === 'gt') cell = '>' + (r.value != null ? r.value : '');
+    else if (r.value != null) cell = String(r.value);
+    return cell;
+  }
+  function legacyResults(lot) {
+    if (!lot || (state.settings && state.settings.demoLoaded === true)) return [];
+    return (lot.results || []).filter(function (r) {
+      return !!r && r.value != null && r.value !== '' && !Object.prototype.hasOwnProperty.call(r, 'reported');
+    });
+  }
+  function legacyBanner(lot, where) {
+    var n = legacyResults(lot).length;
+    if (!n) return '';
+    var one = n === 1;
+    var text = where === 'editor'
+      ? (one ? 'One number below was' : n + ' numbers below were') + ' saved before 22 December 2026 and ' + (one ? 'is' : 'are') + ' shown as stored. ' +
+        'Replace ' + (one ? 'it' : 'each') + ' with the result as the certificate prints it (for example 1.2 × 10^5) before saving. ' +
+        'A number saved unchanged keeps this note; if the certificate prints exactly the stored number, tick the box below the results.'
+      : '<b>Re-check ' + (one ? 'one result' : n + ' results') + ' against the original certificate.</b> ' +
+        (one ? 'It was' : 'They were') + ' saved before CoaDesk kept each result as printed (22 December 2026), so only the stored number is judged: ' +
+        'a cell such as "1.2 × 10^5" may have been stored as 1.21 and passed. Open <b>Results</b> and type each value as the certificate prints it, or tick the box there if it prints exactly the stored number, then save; ' +
+        'this note then goes away. Saving a number unchanged does not clear it.';
+    return '<div class="banner warn" style="margin-bottom:' + (where === 'editor' ? '10' : '8') + 'px" data-legacy-results="' + n + '"><div>' + text + '</div></div>';
+  }
+  function legacyConfirm(lot) {
+    var n = legacyResults(lot).length;
+    if (!n) return '';
+    return '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px">' +
+      '<input type="checkbox" id="rs-legacy-ok" style="margin-top:3px"><span>I checked ' + (n === 1 ? 'the stored number' : 'every stored number') +
+      ' I left unchanged against the original certificate, and it prints exactly that number.</span></label>';
+  }
+  // a result saved before 0042 and saved again unchanged keeps no text as reported, so the note stays on that
+  // result only; ticking the box records the unchanged numbers as checked
+  function keepLegacy(lot, written, confirmed) {
+    var old = legacyResults(lot), kept = 0;
+    if (confirmed || !old.length) return 0;
+    var sq = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
+    written.forEach(function (w) {
+      var o = old.filter(function (r) { return r.key === w.key; })[0];
+      if (o && w.value === o.value && sq(w.reported) === sq(editorCell(o))) { delete w.reported; kept++; }
+    });
+    return kept;
+  }
+
   function resultsModal(lot) {
     var spec = defaultSpec(lot) || { parameters: [] };
     var lines = ['Parameter,Result,Unit,Method,LOQ,Qualifier,Note'];
     spec.parameters.forEach(function (p) {
       var r = E.findResult(lot, p.key) || {};
-      var cell = '';
-      if (typeof r.reported === 'string' && r.reported.trim()) cell = r.reported.trim();
-      else if (r.qualifier === 'nd') cell = 'ND';
-      else if (r.qualifier === 'lt') cell = '<' + (r.value != null ? r.value : '');
-      else if (r.qualifier === 'gt') cell = '>' + (r.value != null ? r.value : '');
-      else if (r.value != null) cell = String(r.value);
+      var cell = editorCell(r);
       lines.push([p.label, cell, r.unit || p.unit || '', r.method || '', r.loq != null ? r.loq : '', r.qualifier || '', r.note || '']
         .map(function (v) { return /[",;\t]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v); }).join(','));
     });
     openModal('Results for lot ' + lot.lotNumber,
       '<p class="small muted">One line per parameter of the specification used on this lot. A blank result is stored as <b>not reported</b> and holds the lot. ' +
       'Qualifier <span class="mono">lt</span> writes "&lt; 0.05"; <span class="mono">nd</span> writes "ND". Results for other parameters are kept as they are.</p>' +
+      legacyBanner(lot, 'editor') +
       '<label class="field"><span>Results</span><textarea id="rs-csv" style="min-height:260px">' + esc(lines.join('\n')) + '</textarea></label>' +
+      legacyConfirm(lot) +
       '<div id="rs-msg"></div>',
       '<button class="btn" data-act="close-modal">Cancel</button><span class="spacer"></span>' +
       '<button class="btn btn-primary" data-act="save-results" data-id="' + esc(lot.id) + '">Save results</button>', true);
@@ -1507,13 +1559,19 @@
                 note: m.row.note || ''
               };
             });
+            var legacyBox = $('#rs-legacy-ok');
+            var kept = keepLegacy(lot, written, !!(legacyBox && legacyBox.checked));
             var writtenKeys = written.map(function (r) { return r.key; });
             // results for parameters that this specification does not list are kept,
             // so switching to another customer's version does not lose them
             var untouched = (lot.results || []).filter(function (r) { return writtenKeys.indexOf(r.key) < 0; });
             lot.results = written.concat(untouched);
             save('lots', lot).then(function () { return log('lot.results', 'lot', lot.lotNumber, mapped.length + ' results recorded'); })
-              .then(function () { closeModal(); toast('Results saved'); render(); });
+              .then(function () {
+                closeModal();
+                toast(kept ? 'Results saved. ' + kept + ' unchanged ' + (kept === 1 ? 'number still needs' : 'numbers still need') + ' a re-check.' : 'Results saved');
+                render();
+              });
           })();
           break;
         case 'save-disposition':

@@ -1277,6 +1277,29 @@
       return !!r && r.value != null && r.value !== '' && !Object.prototype.hasOwnProperty.call(r, 'reported');
     });
   }
+  // the parameters those results belong to, named as the specification of the lot names them (another version
+  // of the same product, or the stored key, when that one does not list it), at most six then "and N more";
+  // returned escaped, ready for the page
+  function legacyNames(lot) {
+    var old = legacyResults(lot);
+    if (!old.length) return '';
+    var specs = [];
+    var main = typeof defaultSpec === 'function' ? defaultSpec(lot) : null;
+    if (main) specs.push(main);
+    ((state && state.specs) || []).forEach(function (sp) { if (sp && sp !== main && sp.productId === lot.productId) specs.push(sp); });
+    var label = function (key) {
+      for (var i = 0; i < specs.length; i++) {
+        var p = (specs[i].parameters || []).filter(function (x) { return x && x.key === key; })[0];
+        if (p && String(p.label || '').trim()) return String(p.label).trim();
+      }
+      return String(key == null ? '' : key);
+    };
+    var html = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var names = [];
+    old.forEach(function (r) { var l = label(r.key); if (names.indexOf(l) < 0) names.push(l); });
+    var shown = names.slice(0, 6).map(html).join(', ');
+    return names.length > 6 ? shown + ' and ' + (names.length - 6) + ' more' : shown;
+  }
   function legacyBanner(lot, where) {
     var n = legacyResults(lot).length;
     if (!n) return '';
@@ -1284,11 +1307,13 @@
     var text = where === 'editor'
       ? (one ? 'One number below was' : n + ' numbers below were') + ' saved before 22 December 2026 and ' + (one ? 'is' : 'are') + ' shown as stored. ' +
         'Replace ' + (one ? 'it' : 'each') + ' with the result as the certificate prints it (for example 1.2 × 10^5) before saving. ' +
-        'A number saved unchanged keeps this note; if the certificate prints exactly the stored number, tick the box below the results.'
+        'A number saved unchanged keeps this note; if the certificate prints exactly the stored number, tick the box below the results. ' +
+        'Stored as a number only: ' + legacyNames(lot) + '.'
       : '<b>Re-check ' + (one ? 'one result' : n + ' results') + ' against the original certificate.</b> ' +
         (one ? 'It was' : 'They were') + ' saved before CoaDesk kept each result as printed (22 December 2026), so only the stored number is judged: ' +
         'a cell such as "1.2 × 10^5" may have been stored as 1.21 and passed. Open <b>Results</b> and type each value as the certificate prints it, or tick the box there if it prints exactly the stored number, then save; ' +
-        'this note then goes away. Saving a number unchanged does not clear it.';
+        'this note then goes away. Saving a number unchanged does not clear it. ' +
+        'Stored as a number only: <b>' + legacyNames(lot) + '</b>.';
     return '<div class="banner warn" style="margin-bottom:' + (where === 'editor' ? '10' : '8') + 'px" data-legacy-results="' + n + '"><div>' + text + '</div></div>';
   }
   function legacyConfirm(lot) {
@@ -1296,7 +1321,8 @@
     if (!n) return '';
     return '<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px">' +
       '<input type="checkbox" id="rs-legacy-ok" style="margin-top:3px"><span>I checked ' + (n === 1 ? 'the stored number' : 'every stored number') +
-      ' I left unchanged against the original certificate, and it prints exactly that number.</span></label>';
+      ' I left unchanged against the original certificate, and it prints exactly that number.' +
+      '<br><span class="muted" data-legacy-names="' + n + '">Old results to check (' + n + '): ' + legacyNames(lot) + '</span></span></label>';
   }
   // a result saved before 0042 and saved again unchanged keeps no text as reported, so the note stays on that
   // result only; ticking the box records the unchanged numbers as checked

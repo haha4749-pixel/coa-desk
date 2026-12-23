@@ -946,6 +946,9 @@
           note('R4', 'hold', 'The result is reported below the limit of quantification but the LOQ is not stated. ' +
             'Without the LOQ the result cannot be shown to be inside the limit.');
         } else {
+          // "≤10" and "<=10" include 10; "<10" does not
+          var atOrBelow = /^\s*(?:≤|<\s*=|=\s*<)/.test(String(r.reportedText || '')) ||
+            /^\s*(?:≤|<\s*=|=\s*<)/.test(String((result && result.qualifier) || ''));
           var loqDp = Math.max(dp, E.decimals(loqUsed));
           var loqRounded = E.round(loqUsed, loqDp);
           var shown = min != null && min > 0 ? '. The maximum is met.' : '. Conformance is demonstrated.';
@@ -953,6 +956,9 @@
             if (loqRounded < max && !close(loqRounded, max)) {
               note('R4', 'info', 'Below LOQ ' + E.fmtNum(loqUsed) + ' ' + p.unit + ', and the LOQ is below the limit ' +
                 E.limitText(p) + shown);
+            } else if (maxStrict && close(loqRounded, max) && atOrBelow) {
+              note('R4', 'hold', 'The result is written as "at or below" ' + E.fmtNum(loqUsed) + ' ' + p.unit + ', which includes ' + E.fmtNum(max) +
+                ' itself; the limit ' + E.limitText(p) + ' does not. The result cannot show that the lot is inside the limit.');
             } else if (maxStrict && close(loqRounded, max)) {
               note('R4', 'info', 'Below LOQ ' + E.fmtNum(loqUsed) + ' ' + p.unit + ', and the limit ' + E.limitText(p) +
                 ' asks for less than the same number' + shown);

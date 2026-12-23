@@ -935,7 +935,13 @@
       if (r.qualifier === Q_ND && max == null && min == null) {
         note('R4', 'info', 'Not detected; no limit recorded for this parameter.');
       } else {
-        var loqUsed = loq != null ? loq : E.numOf(p.loq);
+        var specLoq = E.numOf(p.loq);
+        // an LOQ of 0 or less in the specification is not an LOQ (on a log10 scale 0 is 1 CFU/g and stays)
+        if (loq == null && specLoq != null && specLoq <= 0 && !(E.unitInfo(p.unit) && E.unitInfo(p.unit).group === 'logcount')) {
+          note('R4', 'info', 'The LOQ in the specification (' + String(p.loq).trim() + ') is not above zero and is not used.');
+          specLoq = null;
+        }
+        var loqUsed = loq != null ? loq : specLoq;
         if (loqUsed == null) {
           note('R4', 'hold', 'The result is reported below the limit of quantification but the LOQ is not stated. ' +
             'Without the LOQ the result cannot be shown to be inside the limit.');
